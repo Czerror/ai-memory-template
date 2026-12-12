@@ -91,6 +91,11 @@ function sanitizeTemplateContent(rel, rawBuf) {
   }
 
   if (rel === "05_Templates/README.md") {
+    const inlineRefRe = /，参考\[[^\]]+\]\(\.\.\/03_Knowledge\/(?!README\.md(?:#|\)))[^)]+\)/g;
+    if (inlineRefRe.test(text)) {
+      text = text.replace(inlineRefRe, "");
+      rulesApplied.push("strip-private-ref-links");
+    }
     const refRe = /^跨会话恢复时，可参阅\[[^\]]+\]\(\.\.\/03_Knowledge\/[^)]+\)。?[ \t]*$/m;
     if (refRe.test(text)) {
       text = text.replace(refRe, HANDOFF_RECOVERY_FALLBACK);
