@@ -1,0 +1,65 @@
+formulas:
+  project: file.folder.split("/")[1]
+  day: file.folder.slice(-8)
+  topic: file.folder.split("/")[4]
+properties:
+  file.folder:
+    displayName: 目录
+  file.name:
+    displayName: 文件
+  formula.day:
+    displayName: 日
+  formula.project:
+    displayName: 项目
+  formula.topic:
+    displayName: 主题
+views:
+  - type: table
+    name: 记忆 · 按项目
+    filters:
+      and:
+        - file.inFolder("01_Daily")
+        - file.path.endsWith("/daily.md")
+    groupBy:
+      property: formula.project
+      direction: ASC
+    order:
+      - file.folder
+      - file.name
+  - type: table
+    name: 记忆 · 按天
+    filters:
+      and:
+        - file.inFolder("01_Daily")
+        - file.path.endsWith("/daily.md")
+    groupBy:
+      property: formula.day
+      direction: DESC
+    order:
+      - formula.day
+      - file.folder
+  - type: table
+    name: 计划 · 按主题
+    filters:
+      and:
+        - file.inFolder("04_Projects")
+        - file.folder.contains("/scratch/archive/")
+        - file.ext == "md"
+    groupBy:
+      property: formula.topic
+      direction: ASC
+    order:
+      - file.folder
+      - file.name
+    sort:
+      - property: file.mtime
+        direction: DESC
+    columnSize:
+      file.folder: 525
+  - type: table
+    name: 决策 · ADR
+    filters:
+      and:
+        - file.folder.endsWith("/adr")
+    order:
+      - file.name

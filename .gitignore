@@ -1,0 +1,9 @@
+# 本地逐日流水（保留 .gitkeep 以便克隆后自动创建目录，忽略全部项目与日期日记）
+/01_Daily/*
+!/01_Daily/.gitkeep
+
+# 工具与编辑器运行态
+/.obsidian/
+/.dsh/
+.DS_Store
+Thumbs.db
