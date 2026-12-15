@@ -1,6 +1,6 @@
 # ai-memory-template
 
-面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板仓库。仓库仅包含通用目录骨架、`26 份` 可复用模板、`5 个` 零依赖 Node.js 维护脚本与可选 Obsidian Bases 视图，不含任何本机历史日记、个人知识或项目数据。
+面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**26 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。另附[两项可选技能](#配套技能)，可单独复制到代理宿主。
 
 ---
 
@@ -24,18 +24,18 @@
 可直接发送的示例指令：
 
 ```text
-请阅读 https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md，按其中步骤在 <你的目标路径，例如 D:/workspace/.ai-memory 或 ~/Documents/.ai-memory> 部署知识库，并将 ## 本地知识库 规则写入我的全局指令文件 <你的全局指令文件路径，或写“跳过”>。
+请阅读 https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md，按其中步骤在 <知识库目标路径> 部署知识库，并将 ## 本地知识库 规则写入我的全局指令文件 <全局指令文件路径，或写“跳过”>。
 ```
 
 ### 方式二：手动克隆初始化
 
-1. **拉取仓库到目标路径**（放在业务代码仓库之外）：
+1. **在空的临时目录获取模板**，将知识库建在业务代码仓库之外。
 
    ```bash
-   git clone --depth 1 https://github.com/Czerror/ai-memory-template.git <你的库根路径>
+   git clone --depth 1 https://github.com/Czerror/ai-memory-template.git <临时模板目录>
    ```
 
-2. **清理模板仓库专属文件**：移除 `<库根>` 下的 `.git/`、`README.md`、`DEPLOY-PROMPT.md` 与 `tools/`，保留 `SCHEMA.md`、`.gitignore`、`ai-memory.base`、`00_Inbox/`–`06_Assets/` 及 `05_Templates/`。（无 `ai-memory.base` 需求时可同时删除该文件及 `SCHEMA.md` 内对应链接。）
+2. **复制知识库文件**到空的目标目录。复制 `SCHEMA.md`、`.gitignore`、`00_Inbox/` 至 `05_Templates/` 和可选的 `ai-memory.base`。新建 `06_Assets/`，将[附件索引](06_Assets/README.md)中「模板仓库配套资源」之前的内容保存为 `06_Assets/README.md`。技能和同步工具留在模板仓库。未使用 Bases 时同步移除 `SCHEMA.md` 中的视图链接。
 3. **初始化沉淀时间戳**：打开 `<库根>/SCHEMA.md`，将「下次沉淀时间」中的 `<部署日期 +7 天，YYYY-MM-DD>` 替换为实际部署日加 7 天的日期，保留「上次沉淀时间：待首次完成」。
 4. **配置代理指令**：新建全局指令文件时，可按 [05_Templates/全局AGENTS.md](05_Templates/全局AGENTS.md) 替换 `<占位符>` 并按需裁剪后复制正文；已有全局指令时，仅按 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md) 第 5 节追加 `## 本地知识库`（或仅在目标项目指令中接入）。
 5. **运行验收检查**（从 `<库根>` 执行）：
@@ -60,12 +60,12 @@
 | [SCHEMA.md](SCHEMA.md) | 目录权限、frontmatter、巡检与沉淀周期规范 | 定期沉淀后仅原地更新两个时间字段 |
 | [ai-memory.base](ai-memory.base) | Obsidian Bases 四视图（按项目/按天日记、按主题归档计划、ADR） | 可选使用 |
 | [00_Inbox/](00_Inbox/README.md) | 临时材料与未定归属碎片堆放区 | 可读写 |
-| `01_Daily/<项目>/<YYYYMMDD>/daily.md` | 逐日项目流水（UTF-8 无 BOM，无 frontmatter，目录内不建 `README.md`） | 30 天内仅追加；满 30 天提炼确认后可清理，永不提交到代码仓 |
+| `01_Daily/<项目>/<YYYYMMDD>/daily.md` | 逐日项目流水（UTF-8 无 BOM，无 frontmatter，目录内不建 `README.md`） | 30 天内仅追加。超过 30 天，完成提炼并经用户确认后可清理。永不提交到代码仓 |
 | [02_Reading/](02_Reading/README.md) | 用户指定收录的外部原始资料 | 按用户指定收录，原文只读 |
 | [03_Knowledge/](03_Knowledge/README.md) | 按项目或通用主题提炼的长期知识与 `index.md` | 可读写 |
 | [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 主页与 `scratch/` 可读写；`adr/` 只读 |
 | [05_Templates/](05_Templates/README.md) | `26 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
-| [06_Assets/](06_Assets/README.md) | 无法靠文档重建的二进制文件、原图、日志与快照 | 保留可验证副本 |
+| [06_Assets/](06_Assets/README.md) | 附件与快照。模板仓库另含 `skills/` 和 `tools/` | 保留可验证副本，技能按需安装 |
 
 ---
 
@@ -75,15 +75,25 @@
 
 总入口与各模板用法见 [05_Templates/README.md](05_Templates/README.md)：
 
-- **基础与知识库骨架（7 份）**：[全局AGENTS.md](05_Templates/全局AGENTS.md)、[项目AGENTS.md](05_Templates/项目AGENTS.md)、`记忆条目.md`、`单条笔记.md`、`项目知识索引.md`、`PLAN.md`、`ADR.md`。
-- **模型提示词（3 份）**：[前端设计提示词.md](05_Templates/前端设计提示词.md)、[编程任务提示词.md](05_Templates/编程任务提示词.md)、[持续模式任务提示词.md](05_Templates/持续模式任务提示词.md)。
-- **仓库代理配套模板（5 份，落位于目标仓库 `docs/agents/`）**：`issue-tracker.md`（支持远程 GitHub Issues 与本地 `.scratch/` 双模式）、`triage-labels.md`、`domain.md`、`verification.md`、`plan-format.md`（十节长任务 PLAN 规范）。
-- **沉淀与清理规范（1 份）**：[知识库沉淀与清理规则.md](05_Templates/知识库沉淀与清理规则.md)（7 天沉淀周期、四项筛选铁律、三层脱敏与超 30 天日迹两阶段清理）。
-- **记忆与交接模板（10 份）**：`会话总结.md`、`决策记录.md`、`项目约定.md`、`已知问题.md`、`术语条目.md`、`成功经验-SUC.md`、`错误复盘-ERR.md`、`四字段交接.md`、`五字段交接.md`、`九字段交接.md`。
+- **基础与知识库骨架（6 份）**　[全局AGENTS.md](05_Templates/全局AGENTS.md)、[项目AGENTS.md](05_Templates/项目AGENTS.md)、`记忆条目.md`、`单条笔记.md`、`项目知识索引.md`、`ADR.md`。
+- **交接与计划（5 份）**　默认[四段短交接](05_Templates/四字段交接.md)，按用户要求选用五字段或九字段。仅在用户明确指定 PLAN 时，按[填写与归档](05_Templates/plan-format.md)维护[七项计划](05_Templates/PLAN.md)。
+- **模型提示词（3 份）**　[前端设计](05_Templates/前端设计提示词.md)、[编程任务](05_Templates/编程任务提示词.md)、[持续模式任务](05_Templates/持续模式任务提示词.md)。
+- **仓库代理配套模板（4 份）**　`issue-tracker.md`、`triage-labels.md`、`domain.md`、`verification.md`。按需选用，项目已有流程时可复用现有入口。
+- **沉淀与清理规范（1 份）**　[知识库沉淀与清理规则](05_Templates/知识库沉淀与清理规则.md)规定 7 天沉淀周期、脱敏与超期日记的两阶段清理。
+- **记忆与复盘（7 份）**　`会话总结.md`、`决策记录.md`、`项目约定.md`、`已知问题.md`、`术语条目.md`、`成功经验-SUC.md`、`错误复盘-ERR.md`。
+
+### 配套技能
+
+| 技能 | 用途 |
+|---|---|
+| [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 按项目约定处理开发、审查、验收与交付。仅使用附带的技能目录审计脚本时需要 Python 3.12+ 与 PyYAML。 |
+| [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 管理 Codex、DSH 和 Antigravity 的子代理分工、写入范围与验收。 |
+
+按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。项目指令可把 `dev-workflow` 填作流程入口，全局指令可引用 `subagent-delegation`。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
 
 ### 维护脚本（5 个，零外部依赖）
 
-所有脚本基于 Node.js ESM，共享工具模块位于 `05_Templates/scripts/lib/memory-common.mjs`：
+知识库维护脚本基于 Node.js ESM，共享工具模块位于 `05_Templates/scripts/lib/memory-common.mjs`：
 
 | 脚本 | 写盘权限 | 核心职责 | 常用命令 |
 |---|---|---|---|
@@ -96,14 +106,16 @@
 
 ## 五、维护者单向同步工具
 
-若在本地已有一个在用知识库并升级了 `05_Templates/` 中的通用模板或维护脚本，可使用 [tools/sync-from-vault.mjs](tools/sync-from-vault.mjs) 单向同步回本仓库（默认 dry-run，不写盘；仅读取白名单 `05_Templates/*.md`、`05_Templates/scripts/**/*.mjs` 与 `ai-memory.base`，不读取任何日记或私有知识内容，且内建脱敏规则与写前零泄露门禁）：
+从仓库根目录运行 [06_Assets/tools/sync-from-vault.mjs](06_Assets/tools/sync-from-vault.mjs)，将本地知识库的通用内容同步回模板仓库。脚本默认只预览，以所在仓库根目录为目标，可用 `--target` 指定其他目录。
+
+同步范围仅含 `05_Templates/*.md`、`05_Templates/scripts/**/*.mjs` 与 `ai-memory.base`。脚本会转换交接指南中的私有引用，检测到未处理的私有链接、本机路径或凭据模式时停止写入。
 
 ```bash
 # 预览差异与脱敏结果（默认 dry-run）
-node tools/sync-from-vault.mjs --source <你的本地知识库绝对路径>
+node 06_Assets/tools/sync-from-vault.mjs --source <你的本地知识库绝对路径>
 
 # 校验全部通过后写盘
-node tools/sync-from-vault.mjs --source <你的本地知识库绝对路径> --apply
+node 06_Assets/tools/sync-from-vault.mjs --source <你的本地知识库绝对路径> --apply
 ```
 
 ---

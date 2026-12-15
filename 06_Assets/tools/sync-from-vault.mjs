@@ -22,9 +22,9 @@ const PRIVATE_CROSS_LINK_RE =
 const HANDOFF_RECOVERY_FALLBACK = [
   "### 接手时按需恢复",
   "",
-  "- **主题摘要**：先确认项目名、当前阶段、活跃任务、上次会话日期与交接状态。",
-  "- **续做上下文**：仅在继续原任务时读取最近一次会话总结、交接未完成项与活跃决策。",
-  "- **决策与规范原文**：出现决策依据或规范争议时再展开对应原文；交接与工作区不一致时，以当前文件和验证结果为准。",
+  "- **任务状态**　先确认项目、阶段、当前任务和最近一次交接时间。",
+  "- **续做依据**　继续原任务时，再读已完成的证据、未完成项与仍然有效的决策。",
+  "- **原始资料**　需要核实决定或规范时查原文。交接与工作区不一致时，以当前文件和验证结果为准。",
 ].join("\n");
 
 function parseArgs(argv) {
@@ -96,9 +96,11 @@ function sanitizeTemplateContent(rel, rawBuf) {
       text = text.replace(inlineRefRe, "");
       rulesApplied.push("strip-private-ref-links");
     }
-    const refRe = /^跨会话恢复时，可参阅\[[^\]]+\]\(\.\.\/03_Knowledge\/[^)]+\)。?[ \t]*$/m;
+    const refRe = /^(?:(.*。)?接手时可参阅|跨会话恢复时，可参阅)\[[^\]\n]+\]\(\.\.\/03_Knowledge\/(?!README\.md(?:#|\)))[^)\n]+\)。?[ \t]*$/m;
     if (refRe.test(text)) {
-      text = text.replace(refRe, HANDOFF_RECOVERY_FALLBACK);
+      text = text.replace(refRe, (_, intro) =>
+        intro ? `${intro}\n\n${HANDOFF_RECOVERY_FALLBACK}` : HANDOFF_RECOVERY_FALLBACK
+      );
       rulesApplied.push("inline-handoff-recovery");
     }
   }
@@ -182,7 +184,7 @@ function main() {
   const parsed = parseArgs(process.argv.slice(2));
   if (parsed.help) {
     console.log(
-      "Usage: node tools/sync-from-vault.mjs --source <vault-root> [--target <repo-root>] [--apply] [--json]"
+      "Usage: node 06_Assets/tools/sync-from-vault.mjs --source <vault-root> [--target <repo-root>] [--apply] [--json]"
     );
     return 0;
   }
@@ -194,7 +196,7 @@ function main() {
   const { opts } = parsed;
   const sourceRoot = path.resolve(opts.source);
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-  const targetRoot = opts.target ? path.resolve(opts.target) : path.resolve(scriptDir, "..");
+  const targetRoot = opts.target ? path.resolve(opts.target) : path.resolve(scriptDir, "../..");
 
   if (!fs.existsSync(path.join(sourceRoot, "SCHEMA.md")) || !fs.existsSync(path.join(sourceRoot, "05_Templates"))) {
     console.error(`[SYNC-FROM-VAULT] Invalid --source vault (expected SCHEMA.md and 05_Templates/): ${sourceRoot}`);
