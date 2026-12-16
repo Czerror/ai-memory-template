@@ -13,10 +13,15 @@ export const VALID_NOTE_TYPES = new Set([
   "chore",
 ]);
 
+function isVault(dir) {
+  return fs.existsSync(path.join(dir, "SCHEMA.md")) && fs.existsSync(path.join(dir, "01_Daily"));
+}
+
 export function resolveMemoryRoot(explicitRoot) {
   const candidates = [];
   if (explicitRoot) {
-    candidates.push(path.resolve(explicitRoot));
+    const root = path.resolve(explicitRoot);
+    return isVault(root) ? root : null;
   }
   if (process.env.AI_MEMORY_DIR) {
     candidates.push(path.resolve(process.env.AI_MEMORY_DIR));
@@ -37,12 +42,7 @@ export function resolveMemoryRoot(explicitRoot) {
   for (const cand of candidates) {
     if (seen.has(cand)) continue;
     seen.add(cand);
-    if (
-      fs.existsSync(path.join(cand, "SCHEMA.md")) &&
-      fs.existsSync(path.join(cand, "01_Daily"))
-    ) {
-      return cand;
-    }
+    if (isVault(cand)) return cand;
   }
   return null;
 }
@@ -192,8 +192,8 @@ export function extractLinks(text) {
     for (const m of line.matchAll(mdRe)) {
       const rawInside = m[1].trim();
       const angleMatch = rawInside.match(/^<([^>]+)>/);
-      const targetPart = angleMatch ? angleMatch[1].trim() : rawInside.split(/\s+/)[0];
-      const target = targetPart.split("#")[0];
+      const targetPart = angleMatch ? angleMatch[1].trim() : rawInside.split(/\s+(?=["\'])/)[0];
+      const target = targetPart.split(/[?#]/)[0];
       if (!target || /^(?:https?|file|mailto|obsidian):/i.test(targetPart) || targetPart.startsWith("#")) {
         continue;
       }
@@ -212,7 +212,7 @@ export function extractLinks(text) {
 
 function decodeSafeUri(str) {
   try {
-    return decodeURI(str);
+    return decodeURIComponent(str);
   } catch {
     return str;
   }
@@ -292,4 +292,131 @@ export function walkFiles(dir, opts = {}) {
 
 export function toPosixRel(baseDir, targetPath) {
   return path.relative(baseDir, targetPath).replace(/\\/g, "/");
+}
+
+function directoryItems(dir) {
+  if (!fs.existsSync(dir) || !fs.lstatSync(dir).isDirectory()) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter(e => ![".git", ".obsidian"].includes(e.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function pendingInbox(root) {
+  return directoryItems(path.join(root, "00_Inbox"))
+    .filter(e => !(e.isFile() && e.name === "README.md"))
+    .map(e => ({
+      path: `00_Inbox/${e.name}`,
+      kind: e.isDirectory() ? "directory" : e.isFile() ? "file" : "link",
+    }));
+}
+
+function linkPath(root, dir, link) {
+  if (link.kind === "md") return path.resolve(dir, link.target);
+  const name = link.target.replace(/\\$/, "");
+  const candidates = [root, dir].flatMap(base => {
+    const file = path.resolve(base, name);
+    if (file.toLowerCase().endsWith(".md")) return [file];
+    return [file + ".md", file];
+  });
+  return candidates.find(file => fs.existsSync(file)) ?? candidates[0];
+}
+
+export function auditNavigation(root) {
+  const brokenLinks = [], unindexed = [], duplicates = [], orphans = [], assetPaths = [];
+  const stats = {};
+  let notePages = 0, projectDirs = 0;
+
+  function index(file) {
+    const targets = new Set();
+    if (!fs.existsSync(file) || !fs.lstatSync(file).isFile()) return targets;
+    const dir = path.dirname(file);
+    const seen = new Set();
+    const text = fs.readFileSync(file, "utf8");
+    const lines = text.split(/\r?\n/);
+    let lastLine = 0;
+    for (const link of extractLinks(text)) {
+      const target = linkPath(root, dir, link);
+      const here = `${toPosixRel(root, file)}:${link.line}`;
+      const row = lines[link.line - 1].trim();
+      const entry = /^([-*+] |\d+\. |\||!?\[)/.test(row);
+      const firstLink = lastLine !== link.line;
+      if (firstLink && lines.slice(lastLine, link.line - 1).some(s => /^#{1,6} /.test(s))) seen.clear();
+      lastLine = link.line;
+      if (!fs.existsSync(target)) {
+        // Bare wiki names in prose can resolve elsewhere in an Obsidian vault.
+        if (link.kind === "md" || entry || link.target.includes("/")) {
+          brokenLinks.push(`${here} -> ${link.target}`);
+        }
+        continue;
+      }
+      targets.add(target);
+      if (entry && firstLink && target.startsWith(dir + path.sep) && !link.raw.includes("#")) {
+        if (seen.has(target)) duplicates.push(`${here} -> ${link.target}`);
+        seen.add(target);
+      }
+    }
+    return targets;
+  }
+
+  function coverage(dir, entries, links) {
+    const registered = new Set();
+    for (const target of links) {
+      const first = path.relative(dir, target).split(path.sep)[0];
+      if (first && first !== "..") registered.add(first);
+    }
+    let indexed = 0;
+    for (const entry of entries) {
+      if (registered.has(entry.name)) indexed++;
+      else unindexed.push(toPosixRel(root, path.join(dir, entry.name)));
+    }
+    return { total: entries.length, indexed };
+  }
+
+  index(path.join(root, "SCHEMA.md"));
+  index(path.join(root, "00_Inbox", "README.md"));
+  for (const area of ["02_Reading", "03_Knowledge", "04_Projects", "05_Templates", "06_Assets"]) {
+    const dir = path.join(root, area);
+    const readmePath = path.join(dir, "README.md");
+    const links = index(readmePath);
+    const entries = directoryItems(dir).filter(e => {
+      if (e.isSymbolicLink() || e.name === "README.md") return false;
+      if (area === "02_Reading" || area === "06_Assets") return true;
+      return e.isDirectory() ? area !== "05_Templates" : e.name.toLowerCase().endsWith(".md");
+    });
+    if (entries.length && !fs.existsSync(readmePath)) unindexed.push(toPosixRel(root, readmePath));
+    stats[area] = coverage(dir, entries, links);
+    for (const entry of entries) {
+      const sub = path.join(dir, entry.name);
+      if (area === "06_Assets" && (!entry.isDirectory() || /(?:^|[-_ ])(?:19|20)\d{2}[-_]?\d{2}[-_]?\d{2}(?:[-_ ]|$)/.test(entry.name))) {
+        assetPaths.push(toPosixRel(root, sub));
+      }
+      if (!entry.isDirectory()) continue;
+      if (area === "02_Reading" || area === "06_Assets") {
+        const readme = path.join(sub, "README.md");
+        if (!links.has(readme)) continue;
+        const nested = index(readme);
+        // A library can link a whole collection without listing its raw package contents.
+        if (area === "06_Assets" || [...nested].some(file => file.startsWith(sub + path.sep))) {
+          const members = directoryItems(sub).filter(e => !e.isSymbolicLink() && e.name !== "README.md"
+            && (area === "06_Assets" || (e.isFile() && e.name.toLowerCase().endsWith(".md"))));
+          coverage(sub, members, nested);
+        }
+        continue;
+      }
+      if (area === "03_Knowledge" && entry.name === "archived-modules") continue;
+      const page = path.join(sub, "index.md");
+      const refs = index(page);
+      if (!fs.existsSync(page)) unindexed.push(toPosixRel(root, page));
+      if (area === "03_Knowledge") {
+        projectDirs++;
+        for (const f of walkFiles(sub, { ext: ".md" })) {
+          if (path.basename(f) === "index.md") continue;
+          notePages++;
+          if (!refs.has(f)) orphans.push(toPosixRel(root, f));
+        }
+      }
+    }
+  }
+  const knowledge = { projectDirs, notePages, indexedPages: notePages - orphans.length };
+  return { stats, knowledge, brokenLinks, unindexed, duplicates, orphans, assetPaths };
 }

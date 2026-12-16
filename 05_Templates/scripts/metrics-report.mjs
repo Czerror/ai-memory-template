@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   daysBetweenCompactAndIso,
-  extractLinks,
+  auditNavigation,
+  pendingInbox,
   isValidIsoDate,
   parseSchemaDistillState,
   resolveMemoryRoot,
@@ -90,36 +91,6 @@ function collectDailyMetrics(root, opts) {
   };
 }
 
-function collectKnowledgeMetrics(root) {
-  const kDir = path.join(root, "03_Knowledge");
-  if (!fs.existsSync(kDir)) return { projectDirs: 0, notePages: 0, indexedPages: 0 };
-
-  let projectDirs = 0;
-  let notePages = 0;
-  let indexedPages = 0;
-  const indexedPaths = new Set();
-
-  for (const ent of fs.readdirSync(kDir, { withFileTypes: true })) {
-    if (!ent.isDirectory() || ent.name === "archived-modules") continue;
-    const sub = path.join(kDir, ent.name);
-    const idx = path.join(sub, "index.md");
-    if (fs.existsSync(idx)) {
-      projectDirs++;
-      const idxText = fs.readFileSync(idx, "utf8");
-      for (const l of extractLinks(idxText)) {
-        if (l.kind === "md") indexedPaths.add(path.resolve(sub, l.target));
-        else if (l.kind === "wiki") indexedPaths.add(path.resolve(sub, `${l.target}.md`));
-      }
-    }
-    for (const f of walkFiles(sub, { ext: ".md", followSymlinks: false })) {
-      if (path.basename(f) === "index.md") continue;
-      notePages++;
-      if (indexedPaths.has(path.resolve(f))) indexedPages++;
-    }
-  }
-  return { projectDirs, notePages, indexedPages };
-}
-
 function collectProjectsMetrics(root) {
   const pDir = path.join(root, "04_Projects");
   if (!fs.existsSync(pDir)) return { projectDirs: 0, symlinksTotal: 0, symlinksHealthy: 0 };
@@ -138,33 +109,6 @@ function collectProjectsMetrics(root) {
     }
   }
   return { projectDirs, symlinksTotal, symlinksHealthy };
-}
-
-function collectTemplatesMetrics(root) {
-  const tDir = path.join(root, "05_Templates");
-  if (!fs.existsSync(tDir)) return { templateMdCount: 0, indexedMdCount: 0, scriptCount: 0 };
-
-  const readmePath = path.join(tDir, "README.md");
-  const indexed = new Set();
-  if (fs.existsSync(readmePath)) {
-    for (const l of extractLinks(fs.readFileSync(readmePath, "utf8"))) {
-      if (l.kind === "md") indexed.add(path.resolve(tDir, l.target));
-    }
-  }
-
-  const topMds = fs.readdirSync(tDir, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith(".md") && e.name !== "README.md");
-  let indexedMdCount = 0;
-  for (const e of topMds) {
-    if (indexed.has(path.resolve(tDir, e.name))) indexedMdCount++;
-  }
-
-  const scriptsDir = path.join(tDir, "scripts");
-  const scriptCount = fs.existsSync(scriptsDir)
-    ? walkFiles(scriptsDir, { ext: ".mjs", followSymlinks: false }).length
-    : 0;
-
-  return { templateMdCount: topMds.length, indexedMdCount, scriptCount };
 }
 
 function main() {
@@ -191,13 +135,13 @@ function main() {
   const due = nextDateMatch ? nextDateMatch[1] <= opts.today : true;
 
   const daily = collectDailyMetrics(root, opts);
-  const knowledge = collectKnowledgeMetrics(root);
+  const nav = auditNavigation(root);
+  const knowledge = nav.knowledge;
   const projects = collectProjectsMetrics(root);
-  const templates = collectTemplatesMetrics(root);
-  const inboxDir = path.join(root, "00_Inbox");
-  const inboxFiles = fs.existsSync(inboxDir)
-    ? fs.readdirSync(inboxDir, { withFileTypes: true }).filter((e) => e.name !== "README.md").length
-    : 0;
+  const { total: templateMdCount, indexed: indexedMdCount } = nav.stats["05_Templates"];
+  const scriptCount = walkFiles(path.join(root, "05_Templates", "scripts"), { ext: ".mjs" }).length;
+  const templates = { templateMdCount, indexedMdCount, scriptCount };
+  const inboxFiles = pendingInbox(root).length;
 
   const report = {
     root,
@@ -214,6 +158,10 @@ function main() {
     projects,
     templates,
     inboxItems: inboxFiles,
+    reading: nav.stats["02_Reading"],
+    assets: nav.stats["06_Assets"],
+    unindexed: nav.unindexed.length,
+    duplicateEntries: nav.duplicates.length,
   };
 
   if (opts.json) {
@@ -238,6 +186,11 @@ function main() {
     `[05_Templates] templates=${templates.templateMdCount} indexed=${formatRatio(templates.indexedMdCount, templates.templateMdCount)} scripts=${templates.scriptCount}`
   );
   console.log(`[00_Inbox] pendingItems=${inboxFiles}`);
+  for (const area of ["02_Reading", "06_Assets"]) {
+    const { total, indexed } = nav.stats[area];
+    console.log(`[${area}] entries=${total} indexed=${indexed}`);
+  }
+  console.log(`[INDEX] unindexed=${nav.unindexed.length} duplicates=${nav.duplicates.length}`);
   return 0;
 }
 

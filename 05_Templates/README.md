@@ -57,15 +57,15 @@ PLAN 和 ADR 模板附带的 `type`、`repo` 供采用这些字段的项目使�
 
 ## 知识库沉淀规则与维护脚本
 
-规则与配套脚本均存放在本只读模板区，共享解析模块位于 `scripts/lib/memory-common.mjs`：
+模型按[收集箱流程](../00_Inbox/README.md)整理资料。脚本只读清点并核对结果，日期更新另用专用命令。共享模块位于 `scripts/lib/memory-common.mjs`。
 
 | 文件 / 脚本 | 写盘权限 | 用途与用法 |
 |---|---|---|
 | [知识库沉淀与清理规则](知识库沉淀与清理规则.md) | 只读 | 定义 7 天沉淀周期、四项筛选铁律、收敛归类与超 30 天日迹两阶段清理流程。 |
 | `scripts/distill-scan.mjs` | 只读 | 检查周期到期状态、扫描超 N 天日迹（含空项目与反向引用），支持 `--emit-delete-commands` 预览逐条删除命令；退出码 `0` 正常、`2` 参数/路径错。 |
-| `scripts/vault-audit.mjs` | 只读 | 全库巡检（无 BOM、`daily.md` 无 `---`、frontmatter 合法性、ERR/SUC 必填字段、导航相对链接与凭据模式）；退出码 `0` 通过、`1` 检出缺陷、`2` 环境错。 |
+| `scripts/vault-audit.mjs` | 只读 | `--inbox --json` 列出收集箱和索引问题。默认全库另查 BOM、日记与笔记格式、ERR/SUC 和凭据模式。`0` 无错误，`1` 有缺项或错误，`2` 参数或路径有误。 |
 | `scripts/update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run，加 `--apply` 后仅原地覆盖 `SCHEMA.md` 中的「上次沉淀时间」与「下次沉淀时间」（校验行数不变）；退出码 `0` 成功、`1` 校验失败、`2` 环境错。 |
-| `scripts/metrics-report.mjs` | 只读 | 聚合统计各区体量、索引覆盖率、目录链接健康度与沉淀到期状态（同报分子/分母）；退出码 `0` 成功、`2` 环境错。 |
+| `scripts/metrics-report.mjs` | 只读 | 统计待整理项、原文与附件入口覆盖、知识与模板索引、项目链接健康度、日记体量及沉淀时间。 |
 
 ## 记忆模板
 

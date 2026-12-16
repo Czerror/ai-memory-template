@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   VALID_NOTE_TYPES,
-  extractLinks,
+  auditNavigation,
+  pendingInbox,
   hasUtf8Bom,
   isValidIsoDate,
   parseFrontmatter,
@@ -21,14 +22,18 @@ const SECRET_PATTERNS = [
 ];
 
 function parseArgs(argv) {
-  const opts = { root: "", files: [], json: false };
+  const opts = { root: "", files: [], json: false, inbox: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--root") {
-      opts.root = argv[++i] || "";
+      opts.root = argv[++i];
+      if (!opts.root || opts.root.startsWith("--")) return { error: "Missing --root path" };
+    } else if (arg === "--inbox") {
+      opts.inbox = true;
     } else if (arg === "--files") {
       const raw = argv[++i] || "";
       opts.files = raw.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!opts.files.length || raw.startsWith("--")) return { error: "Missing --files paths" };
     } else if (arg === "--json") {
       opts.json = true;
     } else if (arg === "-h" || arg === "--help") {
@@ -37,6 +42,7 @@ function parseArgs(argv) {
       return { error: `Unknown argument: ${arg}` };
     }
   }
+  if (opts.files.length && opts.inbox) return { error: "--files and --inbox are separate modes" };
   return { opts };
 }
 
@@ -75,6 +81,12 @@ function checkNoteFrontmatter(text, rel) {
     return errors;
   }
 
+  // Backed-up skills and PLAN documents use their own frontmatter.
+  if (rel.startsWith("04_Projects/") && rel.includes("/scratch/") && rel.includes("/files/")) {
+    if (rel.endsWith("/SKILL.md") && fm.fields.name && fm.fields.description) return errors;
+    if (rel.endsWith("/PLAN.md") && fm.fields.type === "plan") return errors;
+  }
+
   if (fm.fields.err || fm.fields.suc) {
     return checkSpecialFields(text, fm.fields, rel);
   }
@@ -89,72 +101,6 @@ function checkNoteFrontmatter(text, rel) {
     errors.push(`${rel}: invalid frontmatter type "${fm.fields.type || ""}"`);
   }
   return errors;
-}
-
-function checkNavLinks(root) {
-  const brokenLinks = [];
-  const navDocs = [
-    path.join(root, "SCHEMA.md"),
-    ...["00_Inbox", "02_Reading", "03_Knowledge", "04_Projects", "05_Templates", "06_Assets"].map((d) =>
-      path.join(root, d, "README.md")
-    ),
-  ];
-
-  for (const area of ["03_Knowledge", "04_Projects"]) {
-    const areaDir = path.join(root, area);
-    if (!fs.existsSync(areaDir)) continue;
-    for (const ent of fs.readdirSync(areaDir, { withFileTypes: true })) {
-      if (!ent.isDirectory()) continue;
-      const idx = path.join(areaDir, ent.name, "index.md");
-      if (fs.existsSync(idx)) navDocs.push(idx);
-    }
-  }
-
-  for (const docPath of navDocs) {
-    if (!fs.existsSync(docPath)) continue;
-    const text = fs.readFileSync(docPath, "utf8");
-    const relDoc = toPosixRel(root, docPath);
-    for (const link of extractLinks(text)) {
-      if (link.kind !== "md") continue;
-      const targetAbs = path.resolve(path.dirname(docPath), link.target);
-      if (!fs.existsSync(targetAbs)) {
-        brokenLinks.push(`${relDoc}:${link.line} -> ${link.target}`);
-      }
-    }
-  }
-  return brokenLinks;
-}
-
-function findOrphanKnowledgePages(root) {
-  const orphans = [];
-  const kDir = path.join(root, "03_Knowledge");
-  if (!fs.existsSync(kDir)) return orphans;
-
-  for (const ent of fs.readdirSync(kDir, { withFileTypes: true })) {
-    if (!ent.isDirectory() || ent.name === "archived-modules") continue;
-    const projDir = path.join(kDir, ent.name);
-    const idxPath = path.join(projDir, "index.md");
-    if (!fs.existsSync(idxPath)) continue;
-
-    const idxText = fs.readFileSync(idxPath, "utf8");
-    const linked = new Set();
-    for (const link of extractLinks(idxText)) {
-      if (link.kind === "md") {
-        linked.add(path.resolve(projDir, link.target));
-      } else if (link.kind === "wiki") {
-        linked.add(path.resolve(root, `${link.target}.md`));
-        linked.add(path.resolve(projDir, `${link.target}.md`));
-      }
-    }
-
-    for (const f of walkFiles(projDir, { ext: ".md", followSymlinks: false })) {
-      if (path.basename(f) === "index.md") continue;
-      if (!linked.has(path.resolve(f))) {
-        orphans.push(toPosixRel(root, f));
-      }
-    }
-  }
-  return orphans;
 }
 
 function scanSecrets(text, rel) {
@@ -174,7 +120,7 @@ function scanSecrets(text, rel) {
 function main() {
   const parsed = parseArgs(process.argv.slice(2));
   if (parsed.help) {
-    console.log("Usage: node vault-audit.mjs [--root PATH] [--files p1,p2] [--json]");
+    console.log("Usage: node vault-audit.mjs [--root PATH] [--files p1,p2 | --inbox] [--json]");
     return 0;
   }
   if (parsed.error) {
@@ -193,59 +139,37 @@ function main() {
   const dailyFrontmatterErrors = [];
   const noteFrontmatterErrors = [];
   const secretHits = [];
-  let brokenLinks = [];
-  let orphanWarnings = [];
+  const targeted = opts.files.length > 0;
+  const inbox = targeted ? [] : pendingInbox(root);
+  const nav = targeted ? null : auditNavigation(root);
+  const { brokenLinks = [], unindexed = [], duplicates = [], orphans = [], assetPaths = [] } = nav ?? {};
 
-  if (opts.files.length > 0) {
-    for (const raw of opts.files) {
-      const abs = path.isAbsolute(raw) ? raw : path.resolve(root, raw);
-      if (!fs.existsSync(abs)) {
-        noteFrontmatterErrors.push(`${raw}: file not found`);
+  if (!opts.inbox) {
+    const files = targeted ? opts.files.map(file => path.resolve(root, file)) : [
+      path.join(root, "SCHEMA.md"),
+      ...["01_Daily", "03_Knowledge", "04_Projects", "05_Templates"].flatMap(area =>
+        walkFiles(path.join(root, area), { ext: ".md" })),
+    ];
+    for (const file of files) {
+      const rel = toPosixRel(root, file);
+      if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        noteFrontmatterErrors.push(`${rel}: file not found`);
         continue;
       }
-      const buf = fs.readFileSync(abs);
-      const rel = toPosixRel(root, abs);
+      const buf = fs.readFileSync(file);
       if (hasUtf8Bom(buf)) bomErrors.push(rel);
       const text = buf.toString("utf8");
-      noteFrontmatterErrors.push(...checkNoteFrontmatter(text, rel));
-      secretHits.push(...scanSecrets(text, rel));
-    }
-  } else {
-    const checkAreas = [
-      path.join(root, "SCHEMA.md"),
-      ...walkFiles(path.join(root, "01_Daily"), { ext: ".md", followSymlinks: false }),
-      ...walkFiles(path.join(root, "03_Knowledge"), { ext: ".md", followSymlinks: false }),
-      ...walkFiles(path.join(root, "04_Projects"), { ext: ".md", followSymlinks: false }),
-      ...walkFiles(path.join(root, "05_Templates"), { ext: ".md", followSymlinks: false }),
-    ];
-
-    for (const fp of checkAreas) {
-      if (!fs.existsSync(fp)) continue;
-      const rel = toPosixRel(root, fp);
-      const buf = fs.readFileSync(fp);
-      if (hasUtf8Bom(buf)) bomErrors.push(rel);
-
-      const text = buf.toString("utf8");
-      if (rel.startsWith("01_Daily/") && path.basename(fp) === "daily.md") {
-        const lines = text.split(/\r?\n/);
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i] === "---") {
-            dailyFrontmatterErrors.push(`${rel}:${i + 1}`);
-          }
-        }
+      if (rel.startsWith("01_Daily/") && path.basename(file) === "daily.md") {
+        text.split(/\r?\n/).forEach((line, i) => {
+          if (line === "---") dailyFrontmatterErrors.push(`${rel}:${i + 1}`);
+        });
       }
-
-      if ((rel.startsWith("03_Knowledge/") || rel.startsWith("04_Projects/")) && !isArchivedKnowledge(rel)) {
+      if (isArchivedKnowledge(rel)) continue;
+      if (rel.startsWith("03_Knowledge/") || rel.startsWith("04_Projects/")) {
         noteFrontmatterErrors.push(...checkNoteFrontmatter(text, rel));
       }
-
-      if (!isArchivedKnowledge(rel)) {
-        secretHits.push(...scanSecrets(text, rel));
-      }
+      secretHits.push(...scanSecrets(text, rel));
     }
-
-    brokenLinks = checkNavLinks(root);
-    orphanWarnings = findOrphanKnowledgePages(root);
   }
 
   const totalErrors =
@@ -253,12 +177,16 @@ function main() {
     dailyFrontmatterErrors.length +
     noteFrontmatterErrors.length +
     brokenLinks.length +
+    unindexed.length +
     secretHits.length;
 
   const report = {
     ok: totalErrors === 0,
     root,
+    inbox: targeted ? undefined : inbox,
+    coverage: nav?.stats,
     errors: {
+      unindexed,
       bom: bomErrors,
       dailyFrontmatter: dailyFrontmatterErrors,
       noteFrontmatter: noteFrontmatterErrors,
@@ -266,7 +194,9 @@ function main() {
       secrets: secretHits,
     },
     warnings: {
-      orphanKnowledgePages: orphanWarnings,
+      orphanKnowledgePages: orphans,
+      duplicateEntries: duplicates,
+      assetPaths,
     },
   };
 
@@ -274,15 +204,16 @@ function main() {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(
-      `[VAULT-AUDIT] ok=${report.ok} bom=${bomErrors.length} dailyFm=${dailyFrontmatterErrors.length} noteFm=${noteFrontmatterErrors.length} brokenLinks=${brokenLinks.length} secrets=${secretHits.length} orphanWarnings=${orphanWarnings.length}`
+      `[VAULT-AUDIT] ok=${report.ok} bom=${bomErrors.length} dailyFm=${dailyFrontmatterErrors.length} noteFm=${noteFrontmatterErrors.length} brokenLinks=${brokenLinks.length} secrets=${secretHits.length} inbox=${inbox.length} unindexed=${unindexed.length} duplicates=${duplicates.length} orphanWarnings=${orphans.length}`
     );
+    for (const item of inbox) console.log(`  [INBOX:${item.kind}] ${item.path}`);
     for (const [group, list] of Object.entries(report.errors)) {
       for (const item of list) {
         console.log(`  [FAIL:${group}] ${item}`);
       }
     }
-    for (const item of orphanWarnings) {
-      console.log(`  [WARN:orphan] ${item}`);
+    for (const [group, list] of Object.entries(report.warnings)) {
+      for (const item of list) console.log(`  [WARN:${group}] ${item}`);
     }
   }
 

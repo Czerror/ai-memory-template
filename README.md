@@ -59,15 +59,17 @@
 |---|---|---|
 | [SCHEMA.md](SCHEMA.md) | 目录权限、frontmatter、巡检与沉淀周期规范 | 定期沉淀后仅原地更新两个时间字段 |
 | [ai-memory.base](ai-memory.base) | Obsidian Bases 四视图（按项目/按天日记、按主题归档计划、ADR） | 可选使用 |
-| [00_Inbox/](00_Inbox/README.md) | 临时材料与未定归属碎片堆放区 | 可读写 |
+| [00_Inbox/](00_Inbox/README.md) | 用户投放入口，模型在自检、整理和沉淀时归类并更新索引 | 可读写 |
 | `01_Daily/<项目>/<YYYYMMDD>/daily.md` | 逐日项目流水（UTF-8 无 BOM，无 frontmatter，目录内不建 `README.md`） | 30 天内仅追加。超过 30 天，完成提炼并经用户确认后可清理。永不提交到代码仓 |
-| [02_Reading/](02_Reading/README.md) | 用户指定收录的外部原始资料 | 按用户指定收录，原文只读 |
+| [02_Reading/](02_Reading/README.md) | 收录用户投放或指定的外部资料 | 原文只读，维护索引 |
 | [03_Knowledge/](03_Knowledge/README.md) | 按项目或通用主题提炼的长期知识与 `index.md` | 可读写 |
 | [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 主页与 `scratch/` 可读写；`adr/` 只读 |
 | [05_Templates/](05_Templates/README.md) | `26 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
-| [06_Assets/](06_Assets/README.md) | 附件与快照。模板仓库另含 `skills/` 和 `tools/` | 保留可验证副本，技能按需安装 |
+| [06_Assets/](06_Assets/README.md) | 按项目和用途归档附件，多份修订才在内部副本名标版本或日期 | 可读写 |
 
 ---
+
+把文件或资料夹放入 `00_Inbox/` 后，让模型自检或整理知识库即可。模型根据内容选择位置，处理可归类的材料并复查；单独运行巡检脚本只读取状态。
 
 ## 四、内置模板与维护脚本
 
@@ -99,10 +101,10 @@
 
 | 脚本 | 写盘权限 | 核心职责 | 常用命令 |
 |---|---|---|---|
-| `vault-audit.mjs` | 只读 | 检查 UTF-8 无 BOM、`daily.md` 无 `---`、frontmatter 合法性、ERR/SUC 必填字段、导航相对链接可达性与凭据模式 | `node 05_Templates/scripts/vault-audit.mjs` |
+| `vault-audit.mjs` | 只读 | 列出收集箱、漏登项、重复入口及断链。省略 `--inbox` 还会检查全库笔记、编码与凭据模式。 | `node 05_Templates/scripts/vault-audit.mjs --inbox --json` |
 | `distill-scan.mjs` | 只读 | 检查沉淀周期到期状态、扫描超 N 天日迹（含非 `daily.md` 与空项目）、反向链接预警及逐条删除命令预览 | `node 05_Templates/scripts/distill-scan.mjs [--days 30] [--emit-delete-commands]` |
 | `update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run；加 `--apply` 后仅原地覆盖 `SCHEMA.md` 两个沉淀时间字段并校验行数不变 | `node 05_Templates/scripts/update-distill-stamp.mjs [--date YYYY-MM-DD] [--apply]` |
-| `metrics-report.mjs` | 只读 | 聚合统计日记超期占比、知识索引覆盖率、目录链接健康度与模板完备率 | `node 05_Templates/scripts/metrics-report.mjs` |
+| `metrics-report.mjs` | 只读 | 汇总收集箱、资料登记、知识与模板索引、日记到期和项目链接 | `node 05_Templates/scripts/metrics-report.mjs` |
 
 ---
 
