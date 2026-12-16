@@ -13,7 +13,8 @@
 | 资源 | 用途 |
 |---|---|
 | [dev-workflow](skills/dev-workflow/SKILL.md) | 代码开发、审查与交付，代理指令精简、技能优化与消融盲测 |
-| [subagent-delegation](skills/subagent-delegation/SKILL.md) | 选择模型与档位，约定子代理分工、写区与验收 |
+| [subagent-delegation](skills/subagent-delegation/SKILL.md) | 子代理分工与模型选型、成员复用、写区交接和结果验收 |
+| [shell-commands](skills/shell-commands/SKILL.md) | 本机 Shell 命令与 PowerShell 交互脚本 |
 | [sync-from-vault.mjs](tools/sync-from-vault.mjs) | 将本地知识库中的通用模板、维护脚本和视图同步到模板仓库，默认只预览 |
 
 技能按需复制整个目录，保留参考文件、脚本与许可。开发技能的部分参考资料改编自 pstack，见 [pstack 许可](skills/dev-workflow/references/LICENSE)。技能目录审计脚本的来源见[脚本许可](skills/dev-workflow/scripts/LICENSE)。同步工具默认以本文件所在目录的上一级为目标，可用 `--target` 指定其他目录。

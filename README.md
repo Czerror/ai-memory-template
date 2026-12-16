@@ -1,6 +1,6 @@
 # ai-memory-template
 
-面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**26 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。另附[两项可选技能](#配套技能)，可单独复制到代理宿主。
+面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**26 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。另附[三项可选技能](#配套技能)，可单独复制到代理宿主。
 
 ---
 
@@ -89,10 +89,13 @@
 |---|---|
 | [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 规划、开发、审查与交付代码，审计代理指令、优化技能并开展消融盲测。 |
 | [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按任务选择模型与思考档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
+| [shell-commands](06_Assets/skills/shell-commands/SKILL.md) | 运行 Shell 命令、跟踪后台作业，验证 PowerShell 交互脚本。适用于 Windows、Git Bash 和 DSH UCRT64。 |
 
-按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的 `dev-workflow` 与 `subagent-delegation`。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
+按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的技能。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
 
 在仓库根目录运行 `python -B -X utf8 06_Assets/skills/dev-workflow/scripts/selfcheck.py` 可检查开发技能的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/dev-workflow/references/skill-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
+
+运行 [PowerShell 菜单验证脚本](06_Assets/skills/shell-commands/references/test-harness.md)需要 PowerShell 7。核对目标脚本的输入和输出编码后，按需指定 `-InputCodePage` 和 `-OutputCodePage`。
 
 ### 维护脚本（5 个，零外部依赖）
 

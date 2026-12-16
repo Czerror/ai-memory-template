@@ -4,4 +4,6 @@
 *.base text eol=lf
 *.yaml text eol=lf
 *.py text eol=lf
+*.ps1 text eol=lf
+*.json text eol=lf
 LICENSE text eol=lf

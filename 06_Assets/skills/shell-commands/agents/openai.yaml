@@ -1,0 +1,3 @@
+interface:
+  display_name: "Shell Commands"
+  short_description: "本机 Shell 命令与 PowerShell 交互脚本"

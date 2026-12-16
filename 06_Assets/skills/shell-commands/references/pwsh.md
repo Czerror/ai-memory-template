@@ -1,0 +1,45 @@
+# PowerShell
+
+## 命令与临时目录
+
+以下示例用于独立 PowerShell 调用。项目须已声明 `test`，`$Repo` 和已创建的 `$Task` 均为绝对路径。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$env:TEMP = $env:TMP = $Task
+pnpm --dir "$Repo" test
+$testExit = $LASTEXITCODE
+exit $testExit
+```
+
+- 原生程序的退出码按[输入与输出](../SKILL.md#输入与输出)保留。交互会话直接报告保存的值，避免退出宿主。
+- cmdlet 用 `-ErrorAction Stop` 让错误中止执行，避免误读上个原生程序留下的 `$LASTEXITCODE`。通过 .NET 启动子进程时，退出后读取 `ExitCode`，见[子进程验证](test-harness.md)。
+- 大文件用 `Get-Content -TotalCount` 或 `-Tail` 限行。参数数组、splatting、嵌套引号可查[通用调用规范](https://github.com/Misaka-Mikoto-Tech/agent-skills/blob/main/skills/powershell-safe-invocation/SKILL.md)。
+
+## 只读核对端口
+
+```powershell
+$listeners = Get-NetTCPConnection -LocalPort $Port -State Listen
+foreach ($listener in $listeners) {
+    $ownerId = $listener.OwningProcess
+    Get-CimInstance Win32_Process -Filter "ProcessId=$ownerId" |
+        Select-Object ProcessId, ParentProcessId, Name, CreationDate
+}
+```
+
+逐项比对本次启动记录。CIM 的 `CreationDate` 若已是 `DateTime`，直接比较。PID 可能被复用。区分无监听、权限不足和查询失败。
+
+## 删除前核对
+
+`Resolve-Path -LiteralPath` 后检查目标和父目录的目录联接与符号链接，不能仅比对字符串前缀。路径核实与删除分两次执行。按全局护栏逐条以 `Remove-Item -LiteralPath` 开头，直接写核实过的完整绝对路径，删后复查。工作树另见 [Windows 临时工作树](../SKILL.md#Windows-临时工作树)。
+
+## 常见解析问题
+
+| 现象 | 处理 |
+|---|---|
+| 中文输出乱码 | 对已确认的 UTF-8 文件，用 `rg -n -m 40 "^" -- "$file"` 或 Node 按 UTF-8 读取并核对原文。先排查终端编码，保留源文件。 |
+| `An empty pipe element is not allowed` | 先用变量接收 `foreach` 的结果再格式化，或用 `ForEach-Object` |
+| `Read-Host` 后调用 `Trim()` 报空值 | 按[菜单约定](interactive-script.md)区分 EOF 与空输入 |
+| `switch` 的 `break` 没有退出外层循环 | 用退出标志或带标签的 `break` |
+| 嵌套引号拆散参数 | 传参数数组或逐项填入 `ProcessStartInfo.ArgumentList`，长文本用 here-string |
+| `\t`、`\n` 未转义 | PowerShell 用反引号转义，路径中的反斜杠按字面保留 |
