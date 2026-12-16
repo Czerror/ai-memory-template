@@ -358,20 +358,51 @@ export function auditNavigation(root) {
     return targets;
   }
 
-  function coverage(dir, entries, links) {
-    const registered = new Set();
-    for (const target of links) {
-      const first = path.relative(dir, target).split(path.sep)[0];
-      if (first && first !== "..") registered.add(first);
-    }
+  function coverage(dir, entries, links, area) {
+    const items = new Set([...links].map(file => path.relative(dir, file).split(path.sep)[0]));
     let indexed = 0;
     for (const entry of entries) {
-      if (registered.has(entry.name)) indexed++;
-      else unindexed.push(toPosixRel(root, path.join(dir, entry.name)));
+      const member = path.join(dir, entry.name);
+      let required;
+      if (entry.isDirectory()) {
+        if (area === "04_Projects" || (area === "03_Knowledge" && entry.name !== "archived-modules")) {
+          required = path.join(member, "index.md");
+        } else if (fs.existsSync(path.join(member, "README.md"))) {
+          required = path.join(member, "README.md");
+        }
+      }
+      if (required ? links.has(required) : items.has(entry.name)) indexed++;
+      else unindexed.push(toPosixRel(root, required ?? member));
     }
     return { total: entries.length, indexed };
   }
 
+  function readCollection(dir, area, parentLinks) {
+    const readme = path.join(dir, "README.md");
+    const hasIndex = fs.existsSync(readme);
+    const refs = hasIndex ? index(readme) : parentLinks;
+    const members = directoryItems(dir).filter(e => !e.isSymbolicLink() && e.name !== "README.md");
+    if (area === "06_Assets") {
+      for (const e of members) {
+        if (e.isDirectory() && dated.test(e.name)) assetPaths.push(toPosixRel(root, path.join(dir, e.name)));
+      }
+      coverage(dir, members, refs, area);
+    } else if (hasIndex && !refs.has(dir)) {
+      coverage(dir, members.filter(e => e.isFile() && e.name.toLowerCase().endsWith(".md")), refs, area);
+    }
+    // Follow only linked descendant catalogs, never arbitrary source trees or back-links.
+    const pending = [...refs];
+    const seen = new Set([readme]);
+    while (pending.length) {
+      const file = pending.pop();
+      if (!file.startsWith(dir + path.sep) || path.basename(file) !== "README.md" || seen.has(file)) continue;
+      seen.add(file);
+      if (path.resolve(fs.realpathSync(file)) !== file) continue;
+      for (const next of index(file)) pending.push(next);
+    }
+  }
+
+  const dated = /(?:^|[-_ ])(?:19|20)\d{2}[-_]?\d{2}[-_]?\d{2}(?:[-_ ]|$)/;
   index(path.join(root, "SCHEMA.md"));
   index(path.join(root, "00_Inbox", "README.md"));
   for (const area of ["02_Reading", "03_Knowledge", "04_Projects", "05_Templates", "06_Assets"]) {
@@ -384,30 +415,19 @@ export function auditNavigation(root) {
       return e.isDirectory() ? area !== "05_Templates" : e.name.toLowerCase().endsWith(".md");
     });
     if (entries.length && !fs.existsSync(readmePath)) unindexed.push(toPosixRel(root, readmePath));
-    stats[area] = coverage(dir, entries, links);
+    stats[area] = coverage(dir, entries, links, area);
     for (const entry of entries) {
       const sub = path.join(dir, entry.name);
-      if (area === "06_Assets" && (!entry.isDirectory() || /(?:^|[-_ ])(?:19|20)\d{2}[-_]?\d{2}[-_]?\d{2}(?:[-_ ]|$)/.test(entry.name))) {
+      if (area === "06_Assets" && (!entry.isDirectory() || dated.test(entry.name))) {
         assetPaths.push(toPosixRel(root, sub));
       }
       if (!entry.isDirectory()) continue;
       if (area === "02_Reading" || area === "06_Assets") {
-        const readme = path.join(sub, "README.md");
-        if (!links.has(readme)) continue;
-        const nested = index(readme);
-        // A library can link a whole collection without listing its raw package contents.
-        if (area === "06_Assets" || [...nested].some(file => file.startsWith(sub + path.sep))) {
-          const members = directoryItems(sub).filter(e => !e.isSymbolicLink() && e.name !== "README.md"
-            && (area === "06_Assets" || (e.isFile() && e.name.toLowerCase().endsWith(".md"))));
-          coverage(sub, members, nested);
-        }
-        continue;
-      }
-      if (area === "03_Knowledge" && entry.name === "archived-modules") continue;
-      const page = path.join(sub, "index.md");
-      const refs = index(page);
-      if (!fs.existsSync(page)) unindexed.push(toPosixRel(root, page));
-      if (area === "03_Knowledge") {
+        readCollection(sub, area, links);
+      } else if (area === "04_Projects") {
+        index(path.join(sub, "index.md"));
+      } else if (area === "03_Knowledge" && entry.name !== "archived-modules") {
+        const refs = index(path.join(sub, "index.md"));
         projectDirs++;
         for (const f of walkFiles(sub, { ext: ".md" })) {
           if (path.basename(f) === "index.md") continue;
@@ -417,6 +437,7 @@ export function auditNavigation(root) {
       }
     }
   }
+
   const knowledge = { projectDirs, notePages, indexedPages: notePages - orphans.length };
   return { stats, knowledge, brokenLinks, unindexed, duplicates, orphans, assetPaths };
 }

@@ -164,7 +164,7 @@ function main() {
           if (line === "---") dailyFrontmatterErrors.push(`${rel}:${i + 1}`);
         });
       }
-      if (isArchivedKnowledge(rel)) continue;
+      if (!targeted && isArchivedKnowledge(rel)) continue;
       if (rel.startsWith("03_Knowledge/") || rel.startsWith("04_Projects/")) {
         noteFrontmatterErrors.push(...checkNoteFrontmatter(text, rel));
       }
