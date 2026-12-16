@@ -12,7 +12,7 @@
 
 | 资源 | 用途 |
 |---|---|
-| [dev-workflow](skills/dev-workflow/SKILL.md) | 按项目约定执行本地或远程交付及专项检查 |
+| [dev-workflow](skills/dev-workflow/SKILL.md) | 代码开发、审查与交付，代理指令精简、技能优化与消融盲测 |
 | [subagent-delegation](skills/subagent-delegation/SKILL.md) | 选择模型与档位，约定子代理分工、写区与验收 |
 | [sync-from-vault.mjs](tools/sync-from-vault.mjs) | 将本地知识库中的通用模板、维护脚本和视图同步到模板仓库，默认只预览 |
 

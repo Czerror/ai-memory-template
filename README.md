@@ -87,10 +87,10 @@
 
 | 技能 | 用途 |
 |---|---|
-| [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 按本地或远程流程处理规划、验证、审查与交付，附带按需读取的工程检查清单。 |
+| [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 规划、开发、审查与交付代码，审计代理指令、优化技能并开展消融盲测。 |
 | [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按任务选择模型与思考档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
 
-按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。项目指令可把 `dev-workflow` 填作流程入口，全局指令可引用 `subagent-delegation`。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
+按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的 `dev-workflow` 与 `subagent-delegation`。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
 
 在仓库根目录运行 `python -B -X utf8 06_Assets/skills/dev-workflow/scripts/selfcheck.py` 可检查开发技能的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/dev-workflow/references/skill-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
 
