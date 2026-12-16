@@ -16,8 +16,7 @@ const LOCAL_PATH_PATTERNS = [
   { name: "unix-home-path", re: /(?:^|[\s(`"'])\/(?:Users|home)\/[^/\s`'")]+/ },
 ];
 
-const PRIVATE_CROSS_LINK_RE =
-  /(?:\(\s*<?|\[\[)(?:\.{0,2}\/)*(?:01_Daily(?:\/|[)#|\]])|(?:03_Knowledge|04_Projects)\/(?!README\.md(?:[#|)>\]])))/i;
+const PRIVATE_PATH = /^\/(?:01_Daily(?:\/|$)|(?:03_Knowledge|04_Projects)\/(?!README\.md$))/i;
 
 const HANDOFF_RECOVERY_FALLBACK = [
   "### 接手时按需恢复",
@@ -122,6 +121,22 @@ function sanitizeTemplateContent(rel, rawBuf) {
   return { text, rulesApplied };
 }
 
+function linksToPrivateFile(rel, line) {
+  for (const link of line.matchAll(/\]\(\s*(?:<([^>]+)>|([^)]+))|\[\[([^\]|]+)[|\]]/g)) {
+    const raw = (link[1] ?? link[2] ?? link[3]).split("#")[0].trim();
+    if (!raw || /^(?:https?|mailto):/i.test(raw)) continue;
+    let target;
+    try {
+      target = decodeURIComponent(raw).replaceAll("\\", "/");
+    } catch {
+      return true;
+    }
+    const resolved = path.posix.resolve("/", path.posix.dirname(rel), target);
+    if (PRIVATE_PATH.test(resolved) || PRIVATE_PATH.test(path.posix.resolve("/", target))) return true;
+  }
+  return false;
+}
+
 function scanLeaks(rel, text) {
   const hits = [];
   const lines = text.split("\n");
@@ -132,7 +147,7 @@ function scanLeaks(rel, text) {
         hits.push(`${rel}:${i + 1} (${rule.name})`);
       }
     }
-    if (PRIVATE_CROSS_LINK_RE.test(line)) {
+    if (linksToPrivateFile(rel, line)) {
       hits.push(`${rel}:${i + 1} (private-cross-dir-link)`);
     }
     for (const rule of SECRET_PATTERNS) {
@@ -185,13 +200,12 @@ function renderDeployment(original, files) {
   const sections = [...original.matchAll(/^## §7 文件模板参考\r?$/gm)];
   if (sections.length !== 1) return null;
   const start = sections[0].index;
-  const next = original.slice(start).search(/^## §(?!7\s)\d+\b/m);
-  const end = next < 0 ? original.length : start + next;
-  const body = original.slice(start, end);
+  const body = original.slice(start);
   const eol = body.includes("\r\n") ? "\r\n" : "\n";
-  const lines = body.split(/\r?\n/);
+  const lines = body.split("\n");
   const heading = /^(?:### 7\.[15] `<库根>\/|#### `)([^`]+)`\s*$/;
   for (let i = 1; i < lines.length; i++) {
+    if (/^#{1,2}\s/.test(lines[i])) break;
     const name = lines[i].match(heading)?.[1];
     if (!name) {
       if (/^####\s|^### 7\.[15]\b|^\s*`{3,}/.test(lines[i])) return null;
@@ -205,17 +219,20 @@ function renderDeployment(original, files) {
     if (!open) return null;
     let close = i + 1;
     while (close < lines.length && lines[close].trimEnd() !== open[1]) {
-      if (heading.test(lines[close]) || /^### 7\.\d\b/.test(lines[close])) return null;
+      const inner = lines[close].match(/^ {0,3}`{3,}/)?.[0].trim();
+      if (inner?.length >= open[1].length || heading.test(lines[close]) ||
+          /^### 7\.\d\b/.test(lines[close]) || (!files.size && /^##\s/.test(lines[close]))) return null;
       close++;
     }
     if (close === lines.length) return null;
     const longest = Math.max(0, ...(text.match(/`{3,}/g) ?? []).map(ticks => ticks.length));
     const fence = "`".repeat(Math.max(open[1].length, longest + 1));
     const payload = text.replace(/\n?$/, "\n").replace(/\n/g, eol);
-    lines.splice(i, close - i + 1, fence + open[2] + eol + payload + fence);
+    const ending = lines[close].endsWith("\r") ? "\r" : "";
+    lines.splice(i, close - i + 1, fence + open[2] + eol + payload + fence + ending);
   }
   if (files.size) return null;
-  return original.slice(0, start) + lines.join(eol) + original.slice(end);
+  return original.slice(0, start) + lines.join("\n");
 }
 
 
