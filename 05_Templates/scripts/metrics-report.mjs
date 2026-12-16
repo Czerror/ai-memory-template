@@ -1,94 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  daysBetweenCompactAndIso,
   auditNavigation,
+  parseDailyArgs,
   pendingInbox,
-  isValidIsoDate,
-  parseSchemaDistillState,
+  readSchedule,
   resolveMemoryRoot,
-  todayIsoLocal,
+  scanDaily,
   walkFiles,
 } from "./lib/memory-common.mjs";
-
-function parseArgs(argv) {
-  const opts = { root: "", days: 30, today: todayIsoLocal(), json: false };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--root") {
-      opts.root = argv[++i] || "";
-    } else if (arg === "--days") {
-      const raw = argv[++i];
-      if (!raw || !/^\d+$/.test(raw) || Number(raw) <= 0) {
-        return { error: `Invalid --days value: ${raw}` };
-      }
-      opts.days = Number(raw);
-    } else if (arg === "--today") {
-      const raw = argv[++i];
-      if (!isValidIsoDate(raw)) {
-        return { error: `Invalid --today ISO date: ${raw}` };
-      }
-      opts.today = raw;
-    } else if (arg === "--json") {
-      opts.json = true;
-    } else if (arg === "-h" || arg === "--help") {
-      return { help: true };
-    } else {
-      return { error: `Unknown argument: ${arg}` };
-    }
-  }
-  return { opts };
-}
 
 function formatRatio(num, den) {
   if (den <= 0) return `样本不足 (分子=${num} 分母=0)`;
   return `${num}/${den} (${((num * 100) / den).toFixed(1)}%)`;
-}
-
-function collectDailyMetrics(root, opts) {
-  const dailyRoot = path.join(root, "01_Daily");
-  const projects = fs.readdirSync(dailyRoot, { withFileTypes: true }).filter((d) => d.isDirectory());
-
-  let totalFiles = 0;
-  let totalBytes = 0;
-  let expiredFiles = 0;
-  let expiredBytes = 0;
-  const projectTotals = [];
-
-  for (const proj of projects) {
-    const pDir = path.join(dailyRoot, proj.name);
-    let pFiles = 0;
-    let pBytes = 0;
-    for (const d of fs.readdirSync(pDir, { withFileTypes: true })) {
-      if (!d.isDirectory() || !/^\d{8}$/.test(d.name)) continue;
-      const age = daysBetweenCompactAndIso(d.name, opts.today);
-      if (age === null) continue;
-      const dDir = path.join(pDir, d.name);
-      for (const f of fs.readdirSync(dDir, { withFileTypes: true })) {
-        if (!f.isFile()) continue;
-        const sz = fs.statSync(path.join(dDir, f.name)).size;
-        totalFiles++;
-        totalBytes += sz;
-        pFiles++;
-        pBytes += sz;
-        if (age > opts.days) {
-          expiredFiles++;
-          expiredBytes += sz;
-        }
-      }
-    }
-    projectTotals.push({ project: proj.name, files: pFiles, bytes: pBytes });
-  }
-
-  projectTotals.sort((a, b) => b.bytes - a.bytes);
-  return {
-    totalProjects: projects.length,
-    totalFiles,
-    totalBytes,
-    expiredFiles,
-    expiredBytes,
-    topProjects: projectTotals.slice(0, 10),
-  };
 }
 
 function collectProjectsMetrics(root) {
@@ -112,7 +36,7 @@ function collectProjectsMetrics(root) {
 }
 
 function main() {
-  const parsed = parseArgs(process.argv.slice(2));
+  const parsed = parseDailyArgs(process.argv.slice(2), false);
   if (parsed.help) {
     console.log("Usage: node metrics-report.mjs [--root PATH] [--days 30] [--today YYYY-MM-DD] [--json]");
     return 0;
@@ -129,12 +53,8 @@ function main() {
     return 2;
   }
 
-  const schemaText = fs.readFileSync(path.join(root, "SCHEMA.md"), "utf8");
-  const stamp = parseSchemaDistillState(schemaText);
-  const nextDateMatch = stamp.nextRaw ? stamp.nextRaw.match(/^(\d{4}-\d{2}-\d{2})/) : null;
-  const due = nextDateMatch ? nextDateMatch[1] <= opts.today : true;
-
-  const daily = collectDailyMetrics(root, opts);
+  const schedule = readSchedule(root, opts.today);
+  const { totals: daily } = scanDaily(root, opts);
   const nav = auditNavigation(root);
   const knowledge = nav.knowledge;
   const projects = collectProjectsMetrics(root);
@@ -147,12 +67,7 @@ function main() {
     root,
     today: opts.today,
     thresholdDays: opts.days,
-    schedule: {
-      periodDays: stamp.periodDays,
-      lastDistill: stamp.lastRaw,
-      nextDistill: stamp.nextRaw,
-      due,
-    },
+    schedule,
     daily,
     knowledge,
     projects,
@@ -171,7 +86,7 @@ function main() {
 
   console.log(`[METRICS] root=${root} today=${opts.today}`);
   console.log(
-    `[SCHEDULE] period=${stamp.periodDays ?? "unknown"}d last="${stamp.lastRaw ?? "missing"}" next="${stamp.nextRaw ?? "missing"}" due=${due}`
+    `[SCHEDULE] period=${schedule.periodDays ?? "unknown"}d last="${schedule.lastDistill ?? "missing"}" next="${schedule.nextDistill ?? "missing"}" due=${schedule.due}`
   );
   console.log(
     `[01_Daily] projects=${daily.totalProjects} files=${daily.totalFiles} bytes=${daily.totalBytes} expiredFiles(>${opts.days}d)=${formatRatio(daily.expiredFiles, daily.totalFiles)} expiredBytes=${formatRatio(daily.expiredBytes, daily.totalBytes)}`

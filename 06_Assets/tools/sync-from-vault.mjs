@@ -31,10 +31,11 @@ function parseArgs(argv) {
   const opts = { source: "", target: "", apply: false, json: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--source") {
-      opts.source = argv[++i] || "";
-    } else if (arg === "--target") {
-      opts.target = argv[++i] || "";
+    if (arg === "--source" || arg === "--target" || arg === "--prompt") {
+      const value = argv[++i];
+      if (opts[arg.slice(2)]) return { error: `Specify ${arg} only once` };
+      if (!value?.trim() || value.startsWith("-")) return { error: `Missing ${arg} path` };
+      opts[arg.slice(2)] = value;
     } else if (arg === "--apply") {
       opts.apply = true;
     } else if (arg === "--json") {
@@ -180,11 +181,64 @@ function collectWhitelistFiles(rootDir) {
   return files.sort();
 }
 
+function preparePrompt(sourceRoot, targetRoot, relativePath, planned, leakHits) {
+  const source = fs.realpathSync(sourceRoot);
+  const file = path.resolve(source, relativePath);
+  if (path.isAbsolute(relativePath) || !file.startsWith(path.join(source, "03_Knowledge") + path.sep) ||
+      !file.endsWith(".md")) return { error: "--prompt must be relative to the source and under 03_Knowledge" };
+  const info = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!info?.isFile() || info.nlink !== 1 || fs.realpathSync(file) !== file) {
+    return { error: "--prompt requires an existing Markdown file under the source 03_Knowledge directory" };
+  }
+
+  const files = new Map(planned.map(item => [item.rel, item.text]));
+  const catalog = ["SCHEMA.md", "00_Inbox/README.md", "02_Reading/README.md",
+    "03_Knowledge/README.md", "04_Projects/README.md", "06_Assets/README.md"];
+  const target = fs.realpathSync(targetRoot);
+  for (const rel of catalog) {
+    const full = path.join(target, rel);
+    if (!fs.lstatSync(full, { throwIfNoEntry: false })?.isFile() || fs.realpathSync(full) !== full) {
+      return { error: `Missing or linked deployment source: ${rel}` };
+    }
+    let { text } = stripBomAndNormalizeLf(fs.readFileSync(full));
+    if (rel === "06_Assets/README.md") {
+      const parts = text.split(/^## 模板仓库配套资源$/m);
+      if (parts.length !== 2) return { error: "Missing or duplicate assets boundary" };
+      text = parts[0].trimEnd() + "\n";
+    }
+    leakHits.push(...scanLeaks(rel, text));
+    files.set(rel, text);
+  }
+
+  const original = fs.readFileSync(file, "utf8");
+  const marker = /^## §7 文件模板参考\r?$/gm;
+  const sections = [...original.matchAll(marker)];
+  if (sections.length !== 1) return { error: "Missing or duplicate deployment section" };
+  const start = sections[0].index;
+  const block = /^(### 7\.[15] `<库根>\/|#### `)([^`\n]+)(`\n\n)(`{3,})(\w*)\n[\s\S]*?^\4(?=\n|$)/gm;
+  const count = files.size;
+  let invalid = false;
+  const body = original.slice(start).replace(/\r\n/g, "\n").replace(block, (all, prefix, rel, gap, fence, language) => {
+    if (!files.has(rel)) {
+      invalid = true;
+      return all;
+    }
+    const content = files.get(rel);
+    files.delete(rel);
+    const longest = Math.max(0, ...(content.match(/`{3,}/g) ?? []).map(ticks => ticks.length));
+    const ticks = "`".repeat(Math.max(fence.length, longest + 1));
+    return prefix + rel + gap + ticks + language + "\n" + content.replace(/\n?$/, "\n") + ticks;
+  });
+  if (invalid || files.size) return { error: "Deployment blocks must match the file list exactly once" };
+  const text = original.slice(0, start) + (original.includes("\r\n") ? body.replace(/\n/g, "\r\n") : body);
+  return { file, text, files: count, status: text === original ? "unchanged" : "update" };
+}
+
 function main() {
   const parsed = parseArgs(process.argv.slice(2));
   if (parsed.help) {
     console.log(
-      "Usage: node 06_Assets/tools/sync-from-vault.mjs --source <vault-root> [--target <repo-root>] [--apply] [--json]"
+      "Usage: node 06_Assets/tools/sync-from-vault.mjs --source <vault-root> [--target <repo-root>] [--prompt <vault-relative-path>] [--apply] [--json]"
     );
     return 0;
   }
@@ -204,6 +258,10 @@ function main() {
   }
   if (!fs.existsSync(targetRoot)) {
     console.error(`[SYNC-FROM-VAULT] Target directory does not exist: ${targetRoot}`);
+    return 2;
+  }
+  if (fs.realpathSync(sourceRoot) === fs.realpathSync(targetRoot)) {
+    console.error("[SYNC-FROM-VAULT] Source and target must be different directories");
     return 2;
   }
 
@@ -234,6 +292,12 @@ function main() {
     planned.push({ rel, status, rulesApplied, text });
   }
 
+  const prompt = opts.prompt ? preparePrompt(sourceRoot, targetRoot, opts.prompt, planned, leakHits) : null;
+  if (prompt?.error) {
+    console.error(`[SYNC-FROM-VAULT] ${prompt.error}`);
+    return 2;
+  }
+
   if (leakHits.length > 0) {
     const failReport = {
       ok: false,
@@ -261,6 +325,7 @@ function main() {
       fs.mkdirSync(path.dirname(targetAbs), { recursive: true });
       fs.writeFileSync(targetAbs, item.text, { encoding: "utf8" });
     }
+    if (prompt?.status === "update") fs.writeFileSync(prompt.file, prompt.text, "utf8");
   }
 
   const counts = { unchanged: 0, update: 0, create: 0 };
@@ -273,6 +338,7 @@ function main() {
     sourceRoot,
     targetRoot,
     counts,
+    prompt: prompt ? { status: prompt.status, files: prompt.files } : undefined,
     sanitizedRuleCounts,
     extraInTarget,
     leakHits: [],
@@ -285,6 +351,7 @@ function main() {
     console.log(
       `[SYNC-FROM-VAULT] mode=${report.mode} total=${planned.length} create=${counts.create} update=${counts.update} unchanged=${counts.unchanged} extraInTarget=${extraInTarget.length} leaks=0`
     );
+    if (prompt) console.log(`  [prompt] ${prompt.status} files=${prompt.files}`);
     for (const item of planned) {
       if (item.status !== "unchanged" || item.rulesApplied.length > 0) {
         const rulesTag = item.rulesApplied.length > 0 ? ` [${item.rulesApplied.join(", ")}]` : "";

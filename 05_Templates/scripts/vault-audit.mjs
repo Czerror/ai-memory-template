@@ -7,6 +7,7 @@ import {
   hasUtf8Bom,
   isValidIsoDate,
   parseFrontmatter,
+  parseMemoryArgs,
   resolveMemoryRoot,
   toPosixRel,
   walkFiles,
@@ -20,35 +21,6 @@ const SECRET_PATTERNS = [
   { name: "google-api-key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { name: "generic-sk-token", re: /\bsk-[A-Za-z0-9]{20,}\b/ },
 ];
-
-function parseArgs(argv) {
-  const opts = { root: "", files: [], json: false, inbox: false };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--root") {
-      opts.root = argv[++i];
-      if (!opts.root || opts.root.startsWith("--")) return { error: "Missing --root path" };
-    } else if (arg === "--inbox") {
-      opts.inbox = true;
-    } else if (arg === "--files") {
-      const raw = argv[++i] || "";
-      opts.files = raw.split(",").map((s) => s.trim()).filter(Boolean);
-      if (!opts.files.length || raw.startsWith("--")) return { error: "Missing --files paths" };
-    } else if (arg === "--json") {
-      opts.json = true;
-    } else if (arg === "-h" || arg === "--help") {
-      return { help: true };
-    } else {
-      return { error: `Unknown argument: ${arg}` };
-    }
-  }
-  if (opts.files.length && opts.inbox) return { error: "--files and --inbox are separate modes" };
-  return { opts };
-}
-
-function isArchivedKnowledge(rel) {
-  return rel.startsWith("03_Knowledge/archived-modules/");
-}
 
 function checkSpecialFields(text, fmFields, rel) {
   const errors = [];
@@ -118,7 +90,7 @@ function scanSecrets(text, rel) {
 }
 
 function main() {
-  const parsed = parseArgs(process.argv.slice(2));
+  const parsed = parseMemoryArgs(process.argv.slice(2), { files: [], inbox: false });
   if (parsed.help) {
     console.log("Usage: node vault-audit.mjs [--root PATH] [--files p1,p2 | --inbox] [--json]");
     return 0;
@@ -129,6 +101,10 @@ function main() {
   }
 
   const { opts } = parsed;
+  if (opts.files.length && opts.inbox) {
+    console.error("[VAULT-AUDIT] --files and --inbox are separate modes");
+    return 2;
+  }
   const root = resolveMemoryRoot(opts.root);
   if (!root) {
     console.error("[VAULT-AUDIT] Unable to resolve .ai-memory root");
@@ -164,7 +140,6 @@ function main() {
           if (line === "---") dailyFrontmatterErrors.push(`${rel}:${i + 1}`);
         });
       }
-      if (!targeted && isArchivedKnowledge(rel)) continue;
       if (rel.startsWith("03_Knowledge/") || rel.startsWith("04_Projects/")) {
         noteFrontmatterErrors.push(...checkNoteFrontmatter(text, rel));
       }

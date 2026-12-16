@@ -4,51 +4,14 @@ import {
   addDaysIso,
   hasUtf8Bom,
   isValidIsoDate,
+  parseMemoryArgs,
   parseSchemaDistillState,
   resolveMemoryRoot,
   todayIsoLocal,
 } from "./lib/memory-common.mjs";
 
-function parseArgs(argv) {
-  const opts = {
-    root: "",
-    date: todayIsoLocal(),
-    period: null,
-    apply: false,
-    json: false,
-  };
-
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--root") {
-      opts.root = argv[++i] || "";
-    } else if (arg === "--date") {
-      const raw = argv[++i];
-      if (!isValidIsoDate(raw)) {
-        return { error: `Invalid --date ISO date: ${raw}` };
-      }
-      opts.date = raw;
-    } else if (arg === "--period") {
-      const raw = argv[++i];
-      if (!raw || !/^\d+$/.test(raw) || Number(raw) <= 0) {
-        return { error: `Invalid --period value: ${raw}` };
-      }
-      opts.period = Number(raw);
-    } else if (arg === "--apply") {
-      opts.apply = true;
-    } else if (arg === "--json") {
-      opts.json = true;
-    } else if (arg === "-h" || arg === "--help") {
-      return { help: true };
-    } else {
-      return { error: `Unknown argument: ${arg}` };
-    }
-  }
-  return { opts };
-}
-
 function main() {
-  const parsed = parseArgs(process.argv.slice(2));
+  const parsed = parseMemoryArgs(process.argv.slice(2), { date: todayIsoLocal(), period: null, apply: false });
   if (parsed.help) {
     console.log("Usage: node update-distill-stamp.mjs [--root PATH] [--date YYYY-MM-DD] [--period 7] [--apply] [--json]");
     return 0;
@@ -90,6 +53,10 @@ function main() {
   }
 
   const nextDate = addDaysIso(opts.date, period);
+  if (!isValidIsoDate(nextDate)) {
+    console.error("[STAMP-UPDATE] Next date is outside the supported range");
+    return 2;
+  }
   const lines = rawText.split(/\r?\n/);
   const lastIdx = state.lastHits[0] - 1;
   const nextIdx = state.nextHits[0] - 1;

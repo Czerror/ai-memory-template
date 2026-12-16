@@ -14,15 +14,17 @@ export const VALID_NOTE_TYPES = new Set([
 ]);
 
 function isVault(dir) {
-  return fs.existsSync(path.join(dir, "SCHEMA.md")) && fs.existsSync(path.join(dir, "01_Daily"));
+  return fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory() &&
+    fs.lstatSync(path.join(dir, "SCHEMA.md"), { throwIfNoEntry: false })?.isFile() &&
+    fs.lstatSync(path.join(dir, "01_Daily"), { throwIfNoEntry: false })?.isDirectory();
 }
 
 export function resolveMemoryRoot(explicitRoot) {
-  const candidates = [];
-  if (explicitRoot) {
+  if (explicitRoot !== undefined) {
     const root = path.resolve(explicitRoot);
     return isVault(root) ? root : null;
   }
+  const candidates = [];
   if (process.env.AI_MEMORY_DIR) {
     candidates.push(path.resolve(process.env.AI_MEMORY_DIR));
   }
@@ -104,6 +106,120 @@ export function daysBetweenCompactAndIso(ymd8, refIso) {
   const [y, m, d] = refIso.split("-").map(Number);
   const refMs = Date.UTC(y, m - 1, d);
   return Math.floor((refMs - compactMs) / 86400000);
+}
+
+export function parseMemoryArgs(argv, defaults) {
+  const opts = { json: false, ...defaults };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "-h" || arg === "--help") return { help: true };
+    if (arg === "--root") {
+      if (opts.root !== undefined) return { error: "Specify --root only once" };
+      const value = argv[++i];
+      if (!value?.trim() || value.startsWith("-")) return { error: "Missing --root path" };
+      opts.root = value;
+      continue;
+    }
+    const key = arg.slice(2);
+    if (!arg.startsWith("--") || !Object.hasOwn(opts, key)) {
+      return { error: `Unknown argument: ${arg}` };
+    }
+    if (typeof opts[key] === "boolean") {
+      opts[key] = true;
+      continue;
+    }
+    const raw = argv[++i];
+    if (key === "days" || key === "period") {
+      const value = Number(raw);
+      if (!/^\d+$/.test(raw) || !Number.isSafeInteger(value) || value < 1) {
+        return { error: `Invalid ${arg} value` };
+      }
+      opts[key] = value;
+    } else if (key === "files") {
+      opts.files = (raw ?? "").split(",").map(file => file.trim()).filter(Boolean);
+      if (!opts.files.length || raw.startsWith("-")) return { error: "Missing --files paths" };
+    } else {
+      if (!isValidIsoDate(raw)) return { error: `Invalid ${arg} ISO date` };
+      opts[key] = raw;
+    }
+  }
+  return { opts };
+}
+
+const DAILY_RETENTION_DAYS = 30;
+
+export function parseDailyArgs(argv, allowDeletePreview) {
+  const defaults = { days: DAILY_RETENTION_DAYS, today: todayIsoLocal() };
+  if (allowDeletePreview) defaults["emit-delete-commands"] = false;
+  return parseMemoryArgs(argv, defaults);
+}
+
+export function readSchedule(root, today) {
+  const state = parseSchemaDistillState(fs.readFileSync(path.join(root, "SCHEMA.md"), "utf8"));
+  const nextDate = state.nextRaw?.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+  return {
+    periodDays: state.periodDays,
+    lastDistill: state.lastRaw,
+    nextDistill: state.nextRaw,
+    due: !isValidIsoDate(nextDate) || nextDate <= today,
+  };
+}
+
+export function scanDaily(root, { today, days }) {
+  const dailyRoot = path.join(root, "01_Daily");
+  const projects = fs.readdirSync(dailyRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const totals = { totalProjects: projects.length, totalFiles: 0, totalBytes: 0, expiredFiles: 0, expiredBytes: 0 };
+  const projectTotals = [];
+  const expiredDirs = [];
+  const byProjectExpired = Object.create(null);
+  const emptyProjectsAfterCleanup = [];
+  const nonDailyExpiredFiles = [];
+  const blockedDirs = new Set();
+  let retainedDateDirs = 0;
+
+  for (const project of projects) {
+    const projectDir = path.join(dailyRoot, project);
+    const children = fs.readdirSync(projectDir, { withFileTypes: true });
+    const stats = { project, files: 0, bytes: 0 };
+    for (const entry of children) {
+      if (!entry.isDirectory()) continue;
+      const ageDays = daysBetweenCompactAndIso(entry.name, today);
+      if (ageDays === null) continue;
+      const expired = ageDays > days;
+      const absDir = path.join(projectDir, entry.name);
+      const relDir = toPosixRel(root, absDir);
+      const files = walkFiles(absDir, { onNonFile: () => blockedDirs.add(relDir) });
+      const diary = path.join(absDir, "daily.md");
+      let bytes = 0;
+      for (const file of files) {
+        bytes += fs.statSync(file).size;
+        if (expired && file !== diary) {
+          nonDailyExpiredFiles.push(toPosixRel(root, file));
+          blockedDirs.add(relDir);
+        }
+      }
+      stats.files += files.length;
+      stats.bytes += bytes;
+      if (expired) {
+        if (ageDays <= DAILY_RETENTION_DAYS) blockedDirs.add(relDir);
+        expiredDirs.push({ relDir, absDir, ageDays, fileCount: files.length, bytes });
+        byProjectExpired[project] = (byProjectExpired[project] ?? 0) + 1;
+        totals.expiredFiles += files.length;
+        totals.expiredBytes += bytes;
+      } else {
+        retainedDateDirs++;
+      }
+    }
+    if (byProjectExpired[project] === children.length) {
+      emptyProjectsAfterCleanup.push(toPosixRel(root, projectDir));
+    }
+    totals.totalFiles += stats.files;
+    totals.totalBytes += stats.bytes;
+    projectTotals.push(stats);
+  }
+  totals.topProjects = projectTotals.sort((a, b) => b.bytes - a.bytes).slice(0, 10);
+  return { totals, expiredDirs, retainedDateDirs, byProjectExpired, emptyProjectsAfterCleanup, nonDailyExpiredFiles, blockedDirs };
 }
 
 export function parseFrontmatter(text) {
@@ -253,9 +369,9 @@ export function parseSchemaDistillState(schemaText) {
   return state;
 }
 
+const SKIP_DIRS = new Set([".git", ".obsidian", "node_modules"]);
+
 export function walkFiles(dir, opts = {}) {
-  const skipDirs = opts.skipDirs || new Set([".git", ".obsidian", "node_modules"]);
-  const followSymlinks = Boolean(opts.followSymlinks);
   const extFilter = opts.ext || null;
   const out = [];
 
@@ -264,20 +380,13 @@ export function walkFiles(dir, opts = {}) {
   const stack = [dir];
   while (stack.length > 0) {
     const cur = stack.pop();
-    let entries;
-    try {
-      entries = fs.readdirSync(cur, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    entries.sort((a, b) => a.name.localeCompare(b.name));
+    const entries = fs.readdirSync(cur, { withFileTypes: true });
     for (const ent of entries) {
       const full = path.join(cur, ent.name);
-      if (ent.isSymbolicLink() && !followSymlinks) {
-        continue;
-      }
+      if (!ent.isFile()) opts.onNonFile?.();
+      if (ent.isSymbolicLink()) continue;
       if (ent.isDirectory()) {
-        if (skipDirs.has(ent.name)) continue;
+        if (SKIP_DIRS.has(ent.name)) continue;
         stack.push(full);
         continue;
       }
@@ -365,7 +474,7 @@ export function auditNavigation(root) {
       const member = path.join(dir, entry.name);
       let required;
       if (entry.isDirectory()) {
-        if (area === "04_Projects" || (area === "03_Knowledge" && entry.name !== "archived-modules")) {
+        if (area === "04_Projects" || area === "03_Knowledge") {
           required = path.join(member, "index.md");
         } else if (fs.existsSync(path.join(member, "README.md"))) {
           required = path.join(member, "README.md");
@@ -426,7 +535,7 @@ export function auditNavigation(root) {
         readCollection(sub, area, links);
       } else if (area === "04_Projects") {
         index(path.join(sub, "index.md"));
-      } else if (area === "03_Knowledge" && entry.name !== "archived-modules") {
+      } else if (area === "03_Knowledge") {
         const refs = index(path.join(sub, "index.md"));
         projectDirs++;
         for (const f of walkFiles(sub, { ext: ".md" })) {

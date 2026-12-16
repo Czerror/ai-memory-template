@@ -51,25 +51,25 @@ PLAN 和 ADR 模板附带的 `type`、`repo` 供采用这些字段的项目使�
 | 模板 | 落位 | 用于 | 权威口径（格式变了改那里） |
 |---|---|---|---|
 | [issue-tracker.md](issue-tracker.md) | `docs/agents/issue-tracker.md` | 规范远程 GitHub Issues 或本地 `.scratch/` 的规格、票据与 Wayfinding 操作 | 按项目所选工单方式保留一节 |
-| [triage-labels.md](triage-labels.md) | 映射普通工单的分类与状态，区分 Wayfinding 决策标签 | 目标仓库实际标签集合 |
+| [triage-labels.md](triage-labels.md) | `docs/agents/triage-labels.md` | 映射普通工单的分类与状态，区分 Wayfinding 决策标签 | 目标仓库实际标签集合 |
 | [domain.md](domain.md) | `docs/agents/domain.md` | 仅在项目采用独立领域文档时约定术语与决策维护方式 | 目标仓库的领域划分与决策文档布局 |
-| [verification.md](verification.md) | 约定轻量验证与完整门禁的适用阶段、测试准入、性能实测和界面验收 | 目标仓库的验证入口、交付流程与性能基线 |
+| [verification.md](verification.md) | `docs/agents/verification.md` | 约定轻量验证与完整门禁的适用阶段、测试准入、性能实测和界面验收 | 目标仓库的验证入口、交付流程与性能基线 |
 
 ## 知识库沉淀规则与维护脚本
 
-模型按[收集箱流程](../00_Inbox/README.md)整理资料。脚本只读清点并核对结果，日期更新另用专用命令。共享模块位于 `scripts/lib/memory-common.mjs`。
+整理资料按[收集箱流程](../00_Inbox/README.md)操作。从库外运行维护命令时用 `--root <库根>` 指定目标。省略该参数才自动定位，指定空值或无效路径时退出 `2`。
 
 | 文件 / 脚本 | 写盘权限 | 用途与用法 |
 |---|---|---|
-| [知识库沉淀与清理规则](知识库沉淀与清理规则.md) | 只读 | 定义 7 天沉淀周期、四项筛选铁律、收敛归类与超 30 天日迹两阶段清理流程。 |
-| `scripts/distill-scan.mjs` | 只读 | 检查周期到期状态、扫描超 N 天日迹（含空项目与反向引用），支持 `--emit-delete-commands` 预览逐条删除命令；退出码 `0` 正常、`2` 参数/路径错。 |
+| [知识库沉淀与清理规则](知识库沉淀与清理规则.md) | 只读 | 核对沉淀周期、筛选依据、归类和超期清理步骤。 |
+| `scripts/distill-scan.mjs` | 只读 | 扫描超期日记和反向链接。加 `--emit-delete-commands --json` 可核对预览和跳过的目录。 |
 | `scripts/vault-audit.mjs` | 只读 | `--inbox --json` 列出收集箱和索引问题。默认全库另查 BOM、日记与笔记格式、ERR/SUC 和凭据模式。`0` 无错误，`1` 有缺项或错误，`2` 参数或路径有误。 |
 | `scripts/update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run，加 `--apply` 后仅原地覆盖 `SCHEMA.md` 中的「上次沉淀时间」与「下次沉淀时间」（校验行数不变）；退出码 `0` 成功、`1` 校验失败、`2` 环境错。 |
 | `scripts/metrics-report.mjs` | 只读 | 统计待整理项、原文与附件入口覆盖、知识与模板索引、项目链接健康度、日记体量及沉淀时间。 |
 
 ## 记忆模板
 
-按记录用途选择。任务续做见[交接与计划](#交接与计划)。
+按用途选用。填写普通知识页时按[库规范](../SCHEMA.md)写页首，从模板选取正文字段。SUC 和 ERR 的命中次数、最近命中时间等统计字段仅供跟踪复发时选用。任务续做见[交接与计划](#交接与计划)。
 
 | 记忆模板 | 何时使用 |
 |---|---|
