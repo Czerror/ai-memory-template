@@ -17,7 +17,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 from collections import deque
 from pathlib import Path
@@ -107,19 +109,35 @@ def parse_yaml_minimal(raw: str) -> dict:
     return result
 
 
-def collect_files(root: Path) -> list[Path]:
-    return sorted(
-        p
-        for p in root.rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts
-    )
+def collect_files(root: Path, errors: list[str]) -> tuple[list[Path], set[Path]]:
+    files: list[Path] = []
+    directories = {root}
+    pending = [root]
+    while pending:
+        for path in pending.pop().iterdir():
+            if path.name == "__pycache__":
+                continue
+            info = path.lstat()
+            if stat.S_ISLNK(info.st_mode) or (
+                os.name == "nt" and info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            ):
+                errors.append(f"Linked package entry: {path.relative_to(root).as_posix()}")
+            elif stat.S_ISDIR(info.st_mode):
+                directories.add(path)
+                pending.append(path)
+            elif stat.S_ISREG(info.st_mode):
+                files.append(path)
+    return sorted(files), directories
 
 
 def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
 
-    all_files = collect_files(root)
+    root = root.resolve()
+    all_files, directories = collect_files(root, errors)
+    package_paths = directories.union(all_files)
+    texts: dict[Path, str] = {}
     bom_files: list[str] = []
     for f in all_files:
         if f.suffix.lower() not in TEXT_SUFFIXES and f.name != "LICENSE":
@@ -130,18 +148,17 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
             bom_files.append(rel)
             errors.append(f"UTF-8 BOM detected: {rel}")
         try:
-            raw_bytes.decode("utf-8")
+            texts[f] = raw_bytes.decode("utf-8")
         except UnicodeDecodeError as exc:
             errors.append(f"Invalid UTF-8 in {rel}: {exc}")
 
     skill_file = root / "SKILL.md"
     openai_file = root / "agents" / "openai.yaml"
     desc_bytes = 0
-    if not skill_file.is_file():
+    if skill_file not in all_files:
         errors.append("Missing SKILL.md")
-    else:
-        skill_text = skill_file.read_text(encoding="utf-8")
-        fm_raw, fm_err = extract_frontmatter(skill_text)
+    elif skill_file in texts:
+        fm_raw, fm_err = extract_frontmatter(texts[skill_file])
         if fm_err or fm_raw is None:
             errors.append(f"SKILL.md frontmatter error: {fm_err}")
         else:
@@ -169,9 +186,9 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
             if not sd_skill:
                 errors.append("SKILL.md missing 'metadata.short-description'")
 
-            if openai_file.is_file():
+            if openai_file in texts:
                 try:
-                    oa = parse_yaml_minimal(openai_file.read_text(encoding="utf-8"))
+                    oa = parse_yaml_minimal(texts[openai_file])
                     iface = (
                         oa.get("interface")
                         if isinstance(oa.get("interface"), dict)
@@ -184,43 +201,36 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
                         )
                 except Exception as exc:
                     errors.append(f"agents/openai.yaml parse error: {exc}")
-            else:
+            elif openai_file not in all_files:
                 warnings.append("agents/openai.yaml not present")
 
     # Local Markdown links, anchors, and reachability graph from SKILL.md.
     md_files = [f for f in all_files if f.suffix.lower() == ".md"]
     heading_cache: dict[Path, set[str]] = {}
-    adjacency: dict[Path, set[Path]] = {f.resolve(): set() for f in md_files}
+    adjacency: dict[Path, set[Path]] = {f: set() for f in md_files}
     checked_links = 0
 
     for mf in md_files:
-        text = strip_code(mf.read_text(encoding="utf-8"))
+        if mf not in texts:
+            continue
+        text = strip_code(texts[mf])
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip()
             if not target or re.match(r"^(https?://|mailto:|file://)", target):
                 continue
             path_part, has_hash, anchor_part = target.partition("#")
-            if path_part:
-                resolved = (mf.parent / unquote(path_part)).resolve()
-            else:
-                resolved = mf.resolve()
+            resolved = Path(os.path.normpath(mf.parent / unquote(path_part))) if path_part else mf
             checked_links += 1
-            if not resolved.exists():
-                errors.append(
-                    f"Broken link in {mf.relative_to(root).as_posix()}: {target}"
-                )
+            if resolved not in package_paths:
+                reason = "Broken link" if resolved.is_relative_to(root) else "Link outside skill root"
+                errors.append(f"{reason} in {mf.relative_to(root).as_posix()}: {target}")
                 continue
-            try:
-                resolved.relative_to(root.resolve())
-                if resolved.is_file() and resolved.suffix.lower() == ".md":
-                    adjacency[mf.resolve()].add(resolved)
-            except ValueError:
-                pass
-            if has_hash and anchor_part and resolved.is_file() and resolved.suffix.lower() == ".md":
+            if resolved not in adjacency:
+                continue
+            adjacency[mf].add(resolved)
+            if has_hash and anchor_part and resolved in texts:
                 if resolved not in heading_cache:
-                    heading_cache[resolved] = extract_heading_anchors(
-                        resolved.read_text(encoding="utf-8")
-                    )
+                    heading_cache[resolved] = extract_heading_anchors(texts[resolved])
                 wanted = normalize_anchor(anchor_part)
                 if not (wanted & heading_cache[resolved]):
                     errors.append(
@@ -228,9 +238,9 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
                     )
 
     reachable: set[Path] = set()
-    if skill_file.is_file():
-        queue: deque[Path] = deque([skill_file.resolve()])
-        reachable.add(skill_file.resolve())
+    if skill_file in adjacency:
+        queue: deque[Path] = deque([skill_file])
+        reachable.add(skill_file)
         while queue:
             cur = queue.popleft()
             for nxt in adjacency.get(cur, ()):
@@ -240,16 +250,15 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
 
     refs_dir = root / "references"
     orphans: list[str] = []
-    if refs_dir.is_dir():
-        for rf in sorted(refs_dir.rglob("*.md")):
-            if rf.resolve() not in reachable:
-                rel = rf.relative_to(root).as_posix()
-                orphans.append(rel)
-                errors.append(f"Orphan reference not reachable from SKILL.md: {rel}")
+    for rf in md_files:
+        if rf.is_relative_to(refs_dir) and rf not in reachable:
+            rel = rf.relative_to(root).as_posix()
+            orphans.append(rel)
+            errors.append(f"Orphan reference not reachable from SKILL.md: {rel}")
 
     sync_summary = None
     if sync_dir is not None:
-        other_files = collect_files(sync_dir)
+        other_files, _ = collect_files(sync_dir, errors)
         src_map = {f.relative_to(root).as_posix(): f for f in all_files}
         dst_map = {f.relative_to(sync_dir).as_posix(): f for f in other_files}
         missing_in_copy = sorted(set(src_map) - set(dst_map))

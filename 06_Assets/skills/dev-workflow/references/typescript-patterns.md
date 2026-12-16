@@ -75,17 +75,21 @@ Even length, as pairs:
 type Pairs<T> = [T, T][];
 ```
 
-A time range, as start plus duration:
+For a time range, validate the duration once at the boundary.
 
 ```ts
-// Don't: a comment holds the invariant
-type TimeRange = { start: Date; end: Date }; // start <= end
+type DurationMs = number & { readonly __brand: "DurationMs" };
+type TimeRange = { start: Date; durationMs: DurationMs };
 
-// Do: a negative range can't be written; derive end when needed
-type TimeRange = { start: Date; durationMs: number };
+function isDurationMs(value: number): value is DurationMs {
+  return Number.isFinite(value) && value >= 0;
+}
+
+function timeRange(start: Date, durationMs: number): TimeRange {
+  if (!isDurationMs(durationMs)) throw new RangeError("Invalid duration");
+  return { start, durationMs };
+}
 ```
-
-Keep `durationMs` a plain number. Brand it (per Branded types) only if a raw number could be passed where a duration is expected, not by reflex. Pick the representation that makes the bad state unconstructable, then expose the reading you need on top (`pairs.flat()`, a `rangeEnd()` helper).
 
 ## Simplest total type
 
