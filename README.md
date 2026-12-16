@@ -44,10 +44,9 @@
    node 05_Templates/scripts/vault-audit.mjs
    node 05_Templates/scripts/distill-scan.mjs
    node 05_Templates/scripts/metrics-report.mjs
-   rg --crlf -n -g 'daily.md' '^---$' 01_Daily
    ```
 
-   以上脚本均应返回退出码 `0`；`rg` 检查在尚未新建日记或无误贴 frontmatter 时返回退出码 `1`（若尚未安装 `rg`，建议先按上表安装）。
+   三个脚本均应退出 `0`。若需单独检查日记或未安装 Node.js，按[日记巡检步骤](SCHEMA.md)运行 `rg`。
 
 ---
 

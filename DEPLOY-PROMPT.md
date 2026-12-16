@@ -175,7 +175,7 @@
 部署完成后按下列条目逐项核验并汇总报告：
 
 1. **目录与文件完备性**：确认 `<库根>` 位于业务仓库工作树之外；核验 7 个顶层目录存在、`01_Daily/` 下无 `README.md`、`SCHEMA.md`（含已替换的下次沉淀日期）、6 份 `README.md`、新库 `05_Templates/` 下的 **26 份模板**与 `05_Templates/scripts/` 下 **5 个维护脚本**均存在且为 UTF-8 无 BOM。已有库按 §2 确认的范围验收，保留定制内容。
-2. **检索工具与巡检**：若环境具备 `rg`，执行 `rg --version` 与 `rg --crlf -n -g 'daily.md' '^---$' 01_Daily`（退出码 `1` 表示无误贴）；若缺失 `rg`，在报告中推荐通过 `npm install -g ripgrep` 全局安装。若环境具备 Node.js，对 5 个脚本执行 `node --check`，并从 `<库根>` 运行 `node 05_Templates/scripts/vault-audit.mjs`（退出码 `0`、`brokenLinks=0`）、`node 05_Templates/scripts/distill-scan.mjs`（退出码 `0`）与 `node 05_Templates/scripts/metrics-report.mjs`（退出码 `0`、新库显示 `templates=26`、`indexed=26/26`、`scripts=5`，已有库按实际清单核对）；若建立目录链接，从库内打开文件核对真实目标与仓库原件一致。
+2. **检索与巡检**　用 `rg --version` 确认检索工具可用。缺少 `rg` 时在报告中推荐 `npm install -g ripgrep`。有 Node.js 时，对五个脚本逐一执行 `node --check`，再从库根运行 `05_Templates/scripts/` 下的 `vault-audit.mjs`、`distill-scan.mjs` 和 `metrics-report.mjs`。各命令均应退出 `0`，导航断链为零。新库应有 26 份模板且全部收录，脚本共 5 个。已有库按实际清单核对。未安装 Node.js 或需单独排查日记时，按 `SCHEMA.md` 的「巡检」检查日记。若建立目录链接，从库内打开文件，核对真实目标与仓库原件一致。
 3. **Bases 视图与仓库隔离**（按适用项）：启用 `ai-memory.base` 时检查 YAML 解析与路径筛选规则；接入业务仓库时运行 `git status` 确认日记和知识库文件未被纳入仓库工作树。
 4. **指令文件回读**：若写入了全局或项目指令文件，回读确认能从对应宿主定位库规范、无重复章节、其他规则保留完整、编码为 UTF-8 无 BOM，且共享指令中无本机绝对路径。
 5. **报告交付**：列出库根路径、拉取来源（仓库地址与提交/分支）、新建与更新清单、全局指令写入或跳过状态、已验证项及具体命令结果，以及未实跑验证项（例如未在 Obsidian 桌面端打开视图、未在新会话实测宿主加载）。

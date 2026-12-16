@@ -17,7 +17,7 @@ const LOCAL_PATH_PATTERNS = [
 ];
 
 const PRIVATE_CROSS_LINK_RE =
-  /\(\.\.\/(?:01_Daily(?:\/[^)\s]*)?|(?:03_Knowledge|04_Projects)\/(?!README\.md(?:#|\)))[^)\s]+)\)/;
+  /(?:\(\s*<?|\[\[)(?:\.{0,2}\/)*(?:01_Daily(?:\/|[)#|\]])|(?:03_Knowledge|04_Projects)\/(?!README\.md(?:[#|)>\]])))/i;
 
 const HANDOFF_RECOVERY_FALLBACK = [
   "### 接手时按需恢复",
@@ -132,7 +132,7 @@ function scanLeaks(rel, text) {
         hits.push(`${rel}:${i + 1} (${rule.name})`);
       }
     }
-    if (rel.startsWith("05_Templates/") && PRIVATE_CROSS_LINK_RE.test(line)) {
+    if (PRIVATE_CROSS_LINK_RE.test(line)) {
       hits.push(`${rel}:${i + 1} (private-cross-dir-link)`);
     }
     for (const rule of SECRET_PATTERNS) {
@@ -181,6 +181,44 @@ function collectWhitelistFiles(rootDir) {
   return files.sort();
 }
 
+function renderDeployment(original, files) {
+  const sections = [...original.matchAll(/^## §7 文件模板参考\r?$/gm)];
+  if (sections.length !== 1) return null;
+  const start = sections[0].index;
+  const next = original.slice(start).search(/^## §(?!7\s)\d+\b/m);
+  const end = next < 0 ? original.length : start + next;
+  const body = original.slice(start, end);
+  const eol = body.includes("\r\n") ? "\r\n" : "\n";
+  const lines = body.split(/\r?\n/);
+  const heading = /^(?:### 7\.[15] `<库根>\/|#### `)([^`]+)`\s*$/;
+  for (let i = 1; i < lines.length; i++) {
+    const name = lines[i].match(heading)?.[1];
+    if (!name) {
+      if (/^####\s|^### 7\.[15]\b|^\s*`{3,}/.test(lines[i])) return null;
+      continue;
+    }
+    if (!files.has(name)) return null;
+    const text = files.get(name);
+    files.delete(name);
+    while (i + 1 < lines.length && !lines[i + 1].trim()) i++;
+    const open = lines[++i]?.match(/^(`{3,})(\w*)\s*$/);
+    if (!open) return null;
+    let close = i + 1;
+    while (close < lines.length && lines[close].trimEnd() !== open[1]) {
+      if (heading.test(lines[close]) || /^### 7\.\d\b/.test(lines[close])) return null;
+      close++;
+    }
+    if (close === lines.length) return null;
+    const longest = Math.max(0, ...(text.match(/`{3,}/g) ?? []).map(ticks => ticks.length));
+    const fence = "`".repeat(Math.max(open[1].length, longest + 1));
+    const payload = text.replace(/\n?$/, "\n").replace(/\n/g, eol);
+    lines.splice(i, close - i + 1, fence + open[2] + eol + payload + fence);
+  }
+  if (files.size) return null;
+  return original.slice(0, start) + lines.join(eol) + original.slice(end);
+}
+
+
 function preparePrompt(sourceRoot, targetRoot, relativePath, planned, leakHits) {
   const source = fs.realpathSync(sourceRoot);
   const file = path.resolve(source, relativePath);
@@ -211,26 +249,9 @@ function preparePrompt(sourceRoot, targetRoot, relativePath, planned, leakHits) 
   }
 
   const original = fs.readFileSync(file, "utf8");
-  const marker = /^## §7 文件模板参考\r?$/gm;
-  const sections = [...original.matchAll(marker)];
-  if (sections.length !== 1) return { error: "Missing or duplicate deployment section" };
-  const start = sections[0].index;
-  const block = /^(### 7\.[15] `<库根>\/|#### `)([^`\n]+)(`\n\n)(`{3,})(\w*)\n[\s\S]*?^\4(?=\n|$)/gm;
   const count = files.size;
-  let invalid = false;
-  const body = original.slice(start).replace(/\r\n/g, "\n").replace(block, (all, prefix, rel, gap, fence, language) => {
-    if (!files.has(rel)) {
-      invalid = true;
-      return all;
-    }
-    const content = files.get(rel);
-    files.delete(rel);
-    const longest = Math.max(0, ...(content.match(/`{3,}/g) ?? []).map(ticks => ticks.length));
-    const ticks = "`".repeat(Math.max(fence.length, longest + 1));
-    return prefix + rel + gap + ticks + language + "\n" + content.replace(/\n?$/, "\n") + ticks;
-  });
-  if (invalid || files.size) return { error: "Deployment blocks must match the file list exactly once" };
-  const text = original.slice(0, start) + (original.includes("\r\n") ? body.replace(/\n/g, "\r\n") : body);
+  const text = renderDeployment(original, files);
+  if (text === null) return { error: "Deployment files require unique headings and complete code fences in section 7" };
   return { file, text, files: count, status: text === original ? "unchanged" : "update" };
 }
 
@@ -260,7 +281,7 @@ function main() {
     console.error(`[SYNC-FROM-VAULT] Target directory does not exist: ${targetRoot}`);
     return 2;
   }
-  if (fs.realpathSync(sourceRoot) === fs.realpathSync(targetRoot)) {
+  if (fs.realpathSync.native(sourceRoot) === fs.realpathSync.native(targetRoot)) {
     console.error("[SYNC-FROM-VAULT] Source and target must be different directories");
     return 2;
   }

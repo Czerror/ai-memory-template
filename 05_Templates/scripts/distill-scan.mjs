@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   extractLinks,
+  linkPath,
   parseDailyArgs,
   readSchedule,
   resolveMemoryRoot,
@@ -17,7 +18,8 @@ function printHelp() {
 }
 
 function findBacklinksToExpired(root, expiredDirs) {
-  const expiredSet = new Set(expiredDirs.map((d) => d.relDir));
+  const key = rel => process.platform === "win32" ? rel.toLowerCase() : rel;
+  const expired = new Map(expiredDirs.map(d => [key(d.relDir), d.relDir]));
   const backlinks = [];
 
   for (const area of ["03_Knowledge", "04_Projects"]) {
@@ -27,21 +29,16 @@ function findBacklinksToExpired(root, expiredDirs) {
       const text = fs.readFileSync(fp, "utf8");
       const links = extractLinks(text);
       for (const link of links) {
-        let resolvedRel = "";
-        if (link.kind === "md") {
-          const absTarget = path.resolve(path.dirname(fp), link.target);
-          resolvedRel = toPosixRel(root, absTarget);
-        } else if (link.kind === "wiki") {
-          resolvedRel = link.target.replace(/^\/+/, "");
-        }
-        const m = resolvedRel.match(/^(01_Daily\/[^/]+\/\d{8})(?:\/|$)/);
-        if (m && expiredSet.has(m[1])) {
+        const target = linkPath(root, path.dirname(fp), link);
+        const rel = toPosixRel(root, target).split("/").slice(0, 3).join("/");
+        const matchedDir = expired.get(key(rel));
+        if (matchedDir) {
           backlinks.push({
             source: toPosixRel(root, fp),
             line: link.line,
             kind: link.kind,
             target: link.target,
-            matchedDir: m[1],
+            matchedDir,
           });
         }
       }
@@ -75,6 +72,11 @@ function main() {
   const retainedFiles = totalFiles - expiredFiles;
   const retainedBytes = totalBytes - expiredBytes;
 
+  const blocked = daily.blockedDirs;
+  for (const link of backlinks) blocked.add(link.matchedDir);
+  const heldProjects = new Set([...blocked].map(dir => path.posix.dirname(dir)));
+  const emptyProjects = daily.emptyProjectsAfterCleanup.filter(dir => !heldProjects.has(dir));
+
   const result = {
     root,
     today: opts.today,
@@ -88,27 +90,24 @@ function main() {
       retainedDateDirs: daily.retainedDateDirs,
       retainedFiles,
       retainedBytes,
-      emptyProjectsAfterCleanup: daily.emptyProjectsAfterCleanup.length,
+      emptyProjectsAfterCleanup: emptyProjects.length,
       nonDailyExpiredFiles: daily.nonDailyExpiredFiles.length,
       backlinksToExpired: backlinks.length,
     },
     byProjectExpired: daily.byProjectExpired,
     nonDailyExpiredFiles: daily.nonDailyExpiredFiles,
-    emptyProjectsAfterCleanup: daily.emptyProjectsAfterCleanup,
+    emptyProjectsAfterCleanup: emptyProjects,
     backlinks,
     expiredDirs: daily.expiredDirs,
   };
 
   if (opts["emit-delete-commands"]) {
-    const blocked = daily.blockedDirs;
-    for (const link of backlinks) blocked.add(link.matchedDir);
-    const heldProjects = new Set([...blocked].map(dir => path.posix.dirname(dir)));
     const quote = file => "'" + file.replaceAll("'", "''") + "'";
     result.skippedDeleteDirs = daily.expiredDirs.filter(d => blocked.has(d.relDir)).map(d => d.relDir);
     result.deleteCommands = [
       ...daily.expiredDirs.filter(d => !blocked.has(d.relDir))
         .map(d => "Remove-Item -LiteralPath " + quote(d.absDir) + " -Recurse"),
-      ...daily.emptyProjectsAfterCleanup.filter(dir => !heldProjects.has(dir))
+      ...emptyProjects
         .map(dir => "Remove-Item -LiteralPath " + quote(path.join(root, dir))),
     ];
   }

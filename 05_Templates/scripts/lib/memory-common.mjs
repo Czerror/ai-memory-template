@@ -419,10 +419,11 @@ export function pendingInbox(root) {
     }));
 }
 
-function linkPath(root, dir, link) {
+export function linkPath(root, dir, link) {
   if (link.kind === "md") return path.resolve(dir, link.target);
-  const name = link.target.replace(/\\$/, "");
-  const candidates = [root, dir].flatMap(base => {
+  const name = link.target.replace(/^\/+|\\$/g, "");
+  const bases = /^\.{1,2}\//.test(name) ? [dir] : [root, dir];
+  const candidates = bases.flatMap(base => {
     const file = path.resolve(base, name);
     if (file.toLowerCase().endsWith(".md")) return [file];
     return [file + ".md", file];
