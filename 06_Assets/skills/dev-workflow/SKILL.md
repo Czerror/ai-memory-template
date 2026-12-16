@@ -1,35 +1,65 @@
 ---
 name: dev-workflow
-description: 按仓库约定推进分支、worktree、改造拆票、实施验证、PR 前双轴审查、封板、合入与发版。支持单独追溯回归和只读审计技能目录的上下文预算。一般问答、其他只读调研或无需分支和 PR 的轻量本地修改不触发。
+description: 按项目约定完成本地或远程开发、审查、交付与发版。也适用于专项工程检查、缺陷溯源、代理规范审计与技能复盘。一般问答不触发。
 metadata:
-  short-description: "按阶段推进开发与交付，按需追溯缺陷或只读核算技能目录开销"
+  short-description: "按项目和任务规模推进开发、验证与交付，按需开展专项检查和规范治理"
 ---
 
 # 开发与交付
 
-在已授权的阶段内连续推进，只读当前阶段所需的参考。以当前分支的 `AGENTS.md` 确定分支、工单、门禁、合入方式、本地构建和发布手册。外部技能提供专项方法，流程冲突时遵循仓库约定和本技能的分工。
+主线程依据需求和证据决定技术方案、测试边界、拆票粒度和依赖。只做规划就交付方案或票单。要求实施时，专项技能交回阶段成果，主线程继续到约定终点。发版单独执行。
 
-## 按需分析
+## 开发模式与交付
 
-- 大型 TypeScript 或 Swift 仓库的结构排查、跨模块重构与交接可用 `project-structure`。先缩小范围，再回查源码。已知文件或符号时直接检索。
-- 仅追查缺陷来源时读[缺陷与回归溯源](references/review-and-pr.md#缺陷与回归溯源)。仅审计技能上下文成本时读[技能预算审计](references/skill-budget.md)。两者都不启动交付流程。
+先确定用户要的交付物，仓库约定只补充未指定的部分。分支、工单、隔离、门禁、合入和构建参数查当前分支的 `AGENTS.md`。
 
-## 按阶段读取
+- **本地**　用户限定本地、无远端或未采用 PR 流程时，规划、票据、证据与交付都留在本地，不访问远端仓库。非 Git 目录先在任务临时目录备份原件，跳过 Git 流程，按规模规划并验证实际产物。
+- **远程**　按交付物选择终点。**交付分支**止于核对远端提交。**交给用户审阅**止于提交 PR 并返回链接。**交付已合入的改动**才继续跟踪 CI、合并、同步主目录、按需构建和清理。
 
-**轻量任务**　用户指明具体改法，且仅调整局部参数、名单、模板或文案时，先确认执行逻辑、授权边界和公开契约不变。按仓库要求隔离后直接修改，核对差异、取值合法性和受影响的实际行为。满足仓库对当前阶段的要求后即可本地交付或按授权推送未提 PR 的任务分支。仅推送时核对远端提交后停止。
+## 任务规模与验收
 
-- [规划与实施](references/planning-and-implementation.md)　开工隔离和直接实施读第 3 节。大型改造先分级、定规格和拆票。
-- [审查与交付](references/review-and-pr.md)　常规和高风险任务本地封板读第 2 节。提 PR 前双轴审查、封板，之后按阶段跟踪 CI 和合入收尾。
+单独审计或调研只读，交付结论与证据。实施按改动实质和项目硬性条件分级。达到规模复核阈值时先查风险与依赖。
+
+| 规模 | 判断与实施 | 交付前验证 |
+|---|---|---|
+| 轻量 | 仅按用户指定改法调整局部参数、名单、模板或文案，逻辑、权限和公开契约不变 | 按仓库要求隔离，核对差异、取值和实际行为。本地交付（含合入）或仅推分支按此验收，提 PR 前补齐双轴审查和封板 |
+| 常规 | 普通功能、缺陷修复、局部重构或未触及大型条件的迁移与批量替换。直接实施、定向验证 | Git 项目的最终候选统一双轴审查和封板 |
+| 大型 | 命中项目大型条件、变更跨模块契约、公开接口、权限或数据读写约定，或需跨模块设计。按规格拆票实施 | 逐票定向验证。整合后按常规任务验收 |
+
+## 按需读取
+
+按场景选读，长文先定位所需章节。
+
+- [规划与实施](references/planning-and-implementation.md)　大型规划、工单、隔离、实施与跨票协作。
+- [审查与交付](references/review-and-pr.md)　双轴审查、封板、本地或远程交付及收尾。
 - [发版](references/release.md)　准备版本、正式发布、重试或只读核验。
 
-## 协作与授权
+## 专项检查与分析
 
-- 简单任务直接处理。复杂任务按 `subagent-delegation` 选择职责，按模块复用成员。主线程保留决策、阻塞项和验证结果，负责集成、提交、完整门禁和对外操作。
-- 创建或修改远端工单、推送、提 PR、合并、删分支和发布前分别核对授权。只做已授权的部分，报告停在哪个提交或交付阶段。
-- 禁止 `reset --hard`、`clean` 和直推集成或发布分支。发版时仅按已授权的仓库发布流程同步分支。不启停现役服务。保留用户改动和有意删除的文件。仅在当前分支缺少指令文件、任务明确需要且项目备份相符时恢复。
+| 场景 | 参考 |
+|---|---|
+| 跨模块或小改动的间接影响 | [影响半径](references/blast-radius.md) |
+| 复杂类型、判别联合、断言 | [TypeScript 实践](references/typescript-best-practices.md) · [示例](references/typescript-patterns.md) |
+| 性能结论、热路径验收 | [基准核查](references/benchmark-checklist.md) |
+| 注释与静态检查抑制 | [审查标准](references/no-comments.md) |
+| 定位困难、同名冲突或模块边界漂移 | [代码可读性](references/agent-readability.md) |
+| 缺陷引入点与行为变更 | [缺陷与回归溯源](references/review-and-pr.md#缺陷与回归溯源) |
+| 大型 TypeScript 或 Swift 仓跨模块排查 | `project-structure`，已知文件或符号直接检索 |
 
-## 外部技能
+## 规范与技能治理
 
-按全局加载规则查找。可发现的技能按名调用。用户可通过 `/技能名` 手动调用。已授权的连续任务涉及 `wayfinder`、`to-spec`、`to-tickets`、`implement`、`implement-spec` 或 `benchmark-checklist` 时，直接读取对应 `SKILL.md`，不依赖自动触发。
+| 场景 | 参考 |
+|---|---|
+| 同类错误反复发生 | [重复错误根治](references/correct.md) |
+| 审查或精简代理指令 | [去冗余审计](references/no-prose.md) · [消融盲评](references/eval.md) |
+| 从会话提炼技能改进 | [复盘](references/reflect.md) |
+| 统计技能目录上下文开销 | [技能预算](references/skill-budget.md) |
 
-缺失时首次说明技能名与来源，能满足同一验收标准就继续，交付时列明未采用的规程和安装入口。Matt 的[工程技能](https://github.com/mattpocock/skills/tree/main/skills/engineering)按技能名查子目录，另见 [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) 和 pstack 的 [benchmark-checklist](https://github.com/cursor/plugins/tree/main/pstack/skills/benchmark-checklist)。`subagent-delegation` 取自本机共享技能库。
+修改本技能后从技能根目录运行 `python -B -X utf8 scripts/selfcheck.py`，核对元数据、编码和链接。
+
+## 协作与工作区
+
+- 按 `subagent-delegation` 分工。主线程负责整合、提交、完整门禁和对外操作。
+- 保留用户改动和有意删除的文件。仅在当前分支缺失指令文件、任务明确需要且项目备份相符时恢复。禁用 `reset --hard`、`clean` 和直推集成或发布分支。发版按项目流程同步分支。不启停现役服务。
+- 连续任务涉及 `wayfinder`、`to-spec`、`to-tickets` 时按全局加载规则直接读对应 `SKILL.md`。专项设计、原型或诊断按需用 `domain-modeling`、`prototype`、`diagnosing-bugs`，其他专项方法见阶段参考。
+- 外部技能缺失时首次说明名称与来源，能满足同一验收标准就继续。交付时列明未采用的规程和安装入口。Matt 的[工程技能](https://github.com/mattpocock/skills/tree/main/skills/engineering)按名称查子目录，另见 [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)。

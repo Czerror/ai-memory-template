@@ -3,7 +3,7 @@
 ## 派发
 
 - 以工具说明确认上下文能力。`subagent` 默认独立，DSH 的一次性 Codex 后端也不继承对话。`subagent_fork` 只继承已完成轮次。用用户的语言写 `description`，在 `prompt` 补齐未继承的信息和本轮要求。
-- 仅在工具支持时选用 `agent_preset` 或指定模型。按需用 `list_subagent_models` 查可选项。指定模型时成对传入 `provider` 和 `model`，省略 `reasoning_effort` 时用该模型默认档位。未指定模型时以宿主路由为准，返回的成员名不能证明实际配置。
+- 按当前工具能力用 `list_subagent_models` 查可选路由，按主文选型。指定模型时成对传 `provider` 和 `model`，支持时同时传该路由接受的 `reasoning_effort`。只支持 `agent_preset` 时选匹配预设。宿主自行路由时按回显报告，成员名不代表实际配置。
 - 预计多轮协作时优先选可续聊的本地成员。需要共享任务归属或依赖且提供了 `team_task_*` 时用 [Team 任务板](dsh-team.md)。
 
 ## 续做与结果

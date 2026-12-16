@@ -8,7 +8,7 @@
 
 | 工具 | 作用 | 安装与验证 |
 |---|---|---|
-| **`rg`（ripgrep）**（强烈推荐） | 知识库按纯文本 Markdown 与分层索引组织；代理检索历史日记、决策和主题知识，以及执行 [SCHEMA.md](SCHEMA.md) 日记 frontmatter 巡检均优先使用 `rg`。 | **npm 全局安装（推荐，跨平台无原生二进制依赖）**：`npm install -g ripgrep`<br>**系统包管理器备选**：Windows `winget install BurntSushi.ripgrep.MSVC` / macOS `brew install ripgrep` / Debian & Ubuntu `sudo apt install ripgrep`<br>验证：`rg --version` |
+| **`rg`（ripgrep）**（强烈推荐） | 知识库按纯文本 Markdown 与分层索引组织；代理检索历史日记、决策和主题知识，以及执行 [SCHEMA.md](SCHEMA.md) 日记 frontmatter 巡检均优先使用 `rg`。 | **npm 全局安装（推荐）**：`npm install -g ripgrep`<br>**系统包管理器备选**：Windows `winget install BurntSushi.ripgrep.MSVC` / macOS `brew install ripgrep` / Debian & Ubuntu `sudo apt install ripgrep`<br>验证：`rg --version` |
 | **Node.js ≥ 18**（推荐） | 运行 `05_Templates/scripts/` 下全部 `5 个` 零依赖 ESM 巡检与沉淀辅助脚本。 | 验证：`node --version` |
 | **Git**（推荐） | 一键浅克隆模板骨架与更新。无 Git 时可直接下载仓库 `.zip` 归档。 | 验证：`git --version` |
 | **Obsidian**（可选） | 需要图形化浏览双向链接与 [ai-memory.base](ai-memory.base) 四视图时安装。 | 官网下载桌面端即可 |
@@ -86,10 +86,12 @@
 
 | 技能 | 用途 |
 |---|---|
-| [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 按项目约定处理开发、审查、验收与交付。仅使用附带的技能目录审计脚本时需要 Python 3.12+ 与 PyYAML。 |
-| [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 管理 Codex、DSH 和 Antigravity 的子代理分工、写入范围与验收。 |
+| [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 按本地或远程流程处理规划、验证、审查与交付，附带按需读取的工程检查清单。 |
+| [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按任务选择模型与思考档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
 
 按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。项目指令可把 `dev-workflow` 填作流程入口，全局指令可引用 `subagent-delegation`。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
+
+在仓库根目录运行 `python -B -X utf8 06_Assets/skills/dev-workflow/scripts/selfcheck.py` 可检查开发技能的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/dev-workflow/references/skill-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
 
 ### 维护脚本（5 个，零外部依赖）
 

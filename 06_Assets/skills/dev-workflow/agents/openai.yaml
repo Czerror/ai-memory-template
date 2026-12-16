@@ -1,4 +1,4 @@
 interface:
   display_name: "Dev Workflow"
-  short_description: "按阶段推进开发与交付，按需追溯缺陷或只读核算技能目录开销"
+  short_description: "按项目和任务规模推进开发、验证与交付，按需开展专项检查和规范治理"
   default_prompt: "使用 $dev-workflow 按当前阶段推进本仓库的开发、双轴审查、封板门禁与交付流程。"

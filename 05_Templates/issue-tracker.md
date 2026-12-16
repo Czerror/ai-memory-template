@@ -6,7 +6,7 @@
 
 用[本仓库的 Issues](https://github.com/<owner>/<repo>/issues) 跟踪需求和规格。普通 Issue 按[标签映射](triage-labels.md)各选一个分类和状态。可交由代理实施的规格和任务使用 `ready-for-agent`。
 
-PR 用于交付改动。首次建票、编辑、评论或关闭工单前核实相应授权。
+主线程按既定范围建票、维护依赖和关票。只要求列票时在回复中给出清单。仅本地任务不写远端工单。PR 用于交付改动。
 
 ### 当技能要求“发布到 issue tracker”
 
