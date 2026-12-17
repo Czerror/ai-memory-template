@@ -31,7 +31,9 @@ foreach ($listener in $listeners) {
 
 ## 删除前核对
 
-`Resolve-Path -LiteralPath` 后检查目标和父目录的目录联接与符号链接，不能仅比对字符串前缀。路径核实与删除分两次执行。按全局护栏逐条以 `Remove-Item -LiteralPath` 开头，直接写核实过的完整绝对路径，删后复查。工作树另见 [Windows 临时工作树](../SKILL.md#Windows-临时工作树)。
+`Resolve-Path -LiteralPath` 后检查目标和父目录的目录联接与符号链接，不能仅比对字符串前缀。路径核实与删除分两次执行。
+
+普通文件和目录每次只删一个目标。命令固定以 `Remove-Item -LiteralPath '<已核实的完整绝对路径>'` 开头，单引号内直接写路径原文。删除命令不得传入环境变量或其他变量，不插值、不拼接。单独执行，删后复查。工作树另见 [Windows 临时工作树](../SKILL.md#Windows-临时工作树)。
 
 ## 常见解析问题
 
