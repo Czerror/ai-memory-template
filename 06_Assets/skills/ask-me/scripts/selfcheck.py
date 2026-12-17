@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only self-check for the dev-workflow skill package.
+"""Read-only self-check for the ask-me skill package.
 
 Checks:
   1. UTF-8 without BOM across all text files.
@@ -299,7 +299,7 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Validate dev-workflow skill package integrity."
+        description="Validate ask-me skill package integrity."
     )
     parser.add_argument(
         "--root",

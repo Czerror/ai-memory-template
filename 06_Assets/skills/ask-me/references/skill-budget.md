@@ -1,6 +1,6 @@
 # 只读技能预算审计
 
-只在用户要求分析技能目录、描述或上下文开销时使用。保持现有启用状态，禁止自动改写、删除或同步。使用 [skill-budget.py](../scripts/skill-budget.py)，`$SkillDir` 指向本次加载的 `dev-workflow`。
+只在用户要求分析技能目录、描述或上下文开销时使用。保持现有启用状态，禁止自动改写、删除或同步。使用 [skill-budget.py](../scripts/skill-budget.py)，`$SkillDir` 指向本次加载的 `ask-me`。
 
 ## 磁盘清单
 

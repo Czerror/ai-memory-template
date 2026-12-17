@@ -1,4 +1,0 @@
-interface:
-  display_name: "Dev Workflow"
-  short_description: "代码开发、审查与交付，代理指令精简、技能优化与消融盲测"
-  default_prompt: "使用 $dev-workflow 按当前任务推进开发、审查与交付，或审计、优化和评测代理指令与已有技能。"

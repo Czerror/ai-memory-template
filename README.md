@@ -87,13 +87,15 @@
 
 | 技能 | 用途 |
 |---|---|
-| [dev-workflow](06_Assets/skills/dev-workflow/SKILL.md) | 规划、开发、审查与交付代码，审计代理指令、优化技能并开展消融盲测。 |
+| [ask-me](06_Assets/skills/ask-me/SKILL.md) | 开发、审查与交付代码，编写技术文档，翻译和审校各类文本，优化与评测代理指令和技能。 |
 | [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按任务选择模型与思考档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
 | [shell-commands](06_Assets/skills/shell-commands/SKILL.md) | 运行 Shell 命令、跟踪后台作业，验证 PowerShell 交互脚本。适用于 Windows、Git Bash 和 DSH UCRT64。 |
 
+从 `dev-workflow` 升级时，请将技能目录和已有指令中的调用名一并更新为 `ask-me`。七组[写作规范与双语示例](06_Assets/skills/ask-me/references/dsh-writing/README.md)随技能提供，按文体和目标语言选读。
+
 按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的技能。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
 
-在仓库根目录运行 `python -B -X utf8 06_Assets/skills/dev-workflow/scripts/selfcheck.py` 可检查开发技能的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/dev-workflow/references/skill-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
+在仓库根目录运行 `python -B -X utf8 06_Assets/skills/ask-me/scripts/selfcheck.py` 可检查 `ask-me` 的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/ask-me/references/skill-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
 
 运行 [PowerShell 菜单验证脚本](06_Assets/skills/shell-commands/references/test-harness.md)需要 PowerShell 7。核对目标脚本的输入和输出编码后，按需指定 `-InputCodePage` 和 `-OutputCodePage`。
 

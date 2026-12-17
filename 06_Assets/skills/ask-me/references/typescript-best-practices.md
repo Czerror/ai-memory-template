@@ -1,12 +1,12 @@
 # TypeScript 最佳实践
 
-编写、重构或审查 `.ts`/`.tsx` 复杂类型设计时使用。遵循全局「类型与边界」原则：让编译器拒绝非法状态、混用原始类型和漏处理分支；外部数据在入口解析一次，内部信任类型。
+编写、重构或审查 `.ts`/`.tsx` 复杂类型设计时使用。遵循[「类型与边界」](../SKILL.md#全局编码与测试规范)，让编译器拦截非法状态、原始类型混用和分支遗漏。外部数据在入口解析一次，内部信任已验证的类型。
 
 | 规则 | 要点 |
 |---|---|
-| 可辨识联合（Discriminated unions） | 用字面量判别字段（如 `kind`）建模变体，避免靠布尔标志加可选字段组合出矛盾状态。 |
+| 判别联合（Discriminated unions） | 用字面量判别字段（如 `kind`）建模变体，避免靠布尔标志加可选字段组合出矛盾状态。 |
 | 品牌类型（Branded types） | 为语义不同的原始类型加 `& { readonly __brand: "X" }` 防混用；在边界校验一次，品牌只能来自真实校验守卫（`input is AgentId`），不靠 `as` 伪造。 |
-| 构造式建模（Constructive modeling） | 用本身合法的结构表达约束，如非空用 `[T, ...T[]]`、偶长度用 `[T, T][]`、时间范围用 `start` + `durationMs`，减少重复运行时检查。 |
+| 构造式建模（Constructive modeling） | 用 `[T, ...T[]]` 表示非空数组，用 `[T, T][]` 表示成对数据，展开后元素总数为偶数。用结构表达约束，减少重复的运行时检查。 |
 | 最简全函数类型（Simplest total type） | 当 `T[]` 上所有操作都对空数组安全时保持 `T[]`；仅在宽松类型迫使调用处出现 `!`、`as` 或“不可能到达”异常时再收紧类型。 |
 | `unknown` 优先于 `any` | 所有外部输入（JSON、RPC、IPC、文件、环境变量、数据库结果）一律视为 `unknown`，收窄后再用。 |
 | Schema 优先于手写守卫 | 校验外部数据优先复用仓库既有 Schema 库并派生类型（如 `z.infer`），避免 Schema、接口与手写守卫三处漂移。 |
@@ -21,6 +21,8 @@
 | 真实测试边界 | 可在本地运行的组件禁用 Mock，优先使用真实实现与资源泄漏检查；仅对无法本地运行的外部服务使用替身或契约测试。 |
 | 结构化诊断 | 交付代码使用带定位标识的结构化日志，不留 `console.log`。 |
 
-配套正反代码示例见 [TypeScript 代码模式](typescript-patterns.md)。
+**时间范围**　`number` 允许负数。若业务要求时长为有限非负数，按[时间范围示例](typescript-patterns.md#constructive-modeling)在构造时校验一次，内部复用已验证的 `DurationMs`。
+
+其他示例见 [TypeScript 代码模式](typescript-patterns.md)。
 
 源自 [pstack `typescript-best-practices`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/SKILL.md) · MIT 许可
