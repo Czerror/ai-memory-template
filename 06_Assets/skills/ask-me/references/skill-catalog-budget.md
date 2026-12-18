@@ -4,7 +4,7 @@
 
 ## 磁盘清单
 
-Python 3.12+ 和 PyYAML。只读明确指定的一级技能目录中的 YAML 元数据，排除手动调用项，按实际目录去重，重复路径用首个匹配的别名计量。引用其他根目录的链接只有在目标根也被显式指定时才纳入。下例的 `$SkillRoot` 为要审计的技能根目录。
+Python 3.12+ 和 PyYAML。只读明确指定的一级技能目录中的 YAML 元数据，排除手动调用项，按实际目录去重，重复路径用首个匹配的别名计量。指向其他根目录的一级目录链接默认计入 `outside_roots`。需要纳入时，用 `--allow-root "$TargetRoot"` 允许解析该目标根；脚本仍只扫描 `--root` 下的一级入口。下例的 `$SkillRoot` 为要审计的技能根目录。
 
 ```powershell
 python -B -X utf8 "$SkillDir\scripts\skill-budget.py" --root "$SkillRoot" --top 10

@@ -61,15 +61,18 @@ def visible(raw):
     return aliases, rows, {}
 
 
-def catalog(roots):
+def catalog(roots, allow_roots=()):
     import yaml
 
-    allowed = [r.resolve(strict=True) for r in roots]
+    scan_roots = list(dict.fromkeys(r.resolve(strict=True) for r in roots))
+    extra_roots = [r.resolve(strict=True) for r in allow_roots]
+    for r in (*scan_roots, *extra_roots):
+        if not r.is_dir():
+            raise ValueError("技能根目录无效")
+    allowed_parents = set(scan_roots) | set(extra_roots)
     seen, aliases, rows = set(), [], []
     excluded = Counter()
-    for root in dict.fromkeys(allowed):
-        if not root.is_dir():
-            raise ValueError("技能根目录无效")
+    for root in scan_roots:
         alias = f"r{len(aliases)}"
         aliases.append(f"- \x60{alias}\x60 = \x60{root.as_posix()}\x60")
         for path in sorted(root.iterdir()):
@@ -77,7 +80,7 @@ def catalog(roots):
                 continue
             try:
                 folder = path.resolve(strict=True)
-                if folder.parent not in allowed:
+                if folder.parent not in allowed_parents:
                     excluded["outside_roots"] += 1
                     continue
                 if not folder.is_dir():
@@ -128,12 +131,15 @@ def run():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--root", action="append", type=Path, help="静态清单，显式指定一级技能目录，可重复")
     source.add_argument("--stdin", action="store_true", help="从标准输入读取 Codex prompt-input JSON")
+    parser.add_argument("--allow-root", action="append", default=[], type=Path, help="允许一级技能链接指向的共享源根目录，仅授权解析不直接遍历，可重复")
     parser.add_argument("--budget", type=int, help="手动指定目录预算，单位为估算 token")
     parser.add_argument("--top", type=int, default=10)
     args = parser.parse_args()
     if args.top < 0 or (args.budget is not None and args.budget < 0):
         parser.error("预算与条数不能为负数")
-    aliases, rows, excluded = visible(sys.stdin.buffer.read().decode("utf-8-sig")) if args.stdin else catalog(args.root)
+    if args.stdin and args.allow_root:
+        parser.error("--allow-root 仅用于 --root 静态清单模式")
+    aliases, rows, excluded = visible(sys.stdin.buffer.read().decode("utf-8-sig")) if args.stdin else catalog(args.root, args.allow_root)
     alias_cost = sum(measure(line)[1] for line in aliases)
     total = alias_cost + sum(row["estimated_tokens"] for row in rows)
     names = Counter(row["name"] for row in rows)

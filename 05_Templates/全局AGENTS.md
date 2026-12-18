@@ -8,7 +8,7 @@ type: doc
 
 ## 使用
 
-按目标环境替换参数，仅复制下方代码块正文。`<任务名>`、`<名称>` 和命令中的路径占位符在执行时填写。同一宿主只维护一个全局入口。常见位置有 Codex `~/.codex/AGENTS.md` 或 `$CODEX_HOME/AGENTS.md`、DSH `$DSH_HOME/AGENTS.md`、Antigravity / Gemini `~/.gemini/GEMINI.md` 和 Claude Code `~/.claude/CLAUDE.md`。
+按目标环境替换参数，仅复制下方代码块正文。`<任务名>`、`<名称>` 和命令中的路径占位符在执行时填写。同一宿主只维护一个全局入口。常见位置有 Codex `~/.codex/AGENTS.md` 或 `$CODEX_HOME/AGENTS.md`、DSH `$DSH_HOME/AGENTS.md`、Antigravity `~/.gemini/config/AGENTS.md`、Gemini CLI `~/.gemini/GEMINI.md` 和 Claude Code `~/.claude/CLAUDE.md`。
 
 - **按环境裁剪**　按目标环境替换工具、包管理器、技能和平台命令。示例中的工具和技能按需选用，不随建库自动安装。未配置共享技能库、工具说明或代理时删去对应引用。未部署知识库时删去库路径、模板链接和「本地知识库」一节，保留交接要求。
 - **配套技能**　开发、技术写作、文本翻译与审校见 `ask-me`，命令和路径约定见 `shell-commands`，委派流程见 `subagent-delegation`。未安装时沿用项目中对应的约定。

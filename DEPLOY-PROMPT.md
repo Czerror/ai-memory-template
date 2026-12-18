@@ -8,7 +8,7 @@
 |---|---|---|
 | `<库根>` | 必填 | 知识库绝对路径，位于业务仓库工作树之外；已有共享库沿用实际路径。Markdown 链接内统一使用正斜杠 `/`。 |
 | `<模板仓库地址>` | 按需 | 默认 `https://github.com/Czerror/ai-memory-template`；可指定镜像地址、分支或发布标签。 |
-| `<全局指令文件>` | 按需 | 是否写入用户全局指令及目标文件。常见宿主入口：Codex `~/.codex/AGENTS.md` 或 `$CODEX_HOME/AGENTS.md`、DSH `$DSH_HOME/AGENTS.md`、Antigravity / Gemini `~/.gemini/GEMINI.md`、Claude Code `~/.claude/CLAUDE.md`。不改全局指令时填“跳过”。 |
+| `<全局指令文件>` | 按需 | 是否写入用户全局指令及目标文件。常见宿主入口：Codex `~/.codex/AGENTS.md` 或 `$CODEX_HOME/AGENTS.md`、DSH `$DSH_HOME/AGENTS.md`、Antigravity `~/.gemini/config/AGENTS.md`、Gemini CLI `~/.gemini/GEMINI.md`、Claude Code `~/.claude/CLAUDE.md`。不改全局指令时填“跳过”。 |
 | `<启用 Obsidian Bases>` | 按需 | 是否保留 `ai-memory.base` 视图；仅用文件工具检索时可删去或跳过。 |
 | `<项目名>` | 可选 | 仅在本次同时接入具体项目时填写；取目标仓库目录名或共享库已有登记名，纯建库可留空。 |
 | `<目标仓库路径>` | 可选 | 仅在接入具体项目且需关联仓库 `docs/adr/`、`.scratch/` 或项目指令时填写。 |
@@ -23,7 +23,7 @@
 
 1. **前置工具现状**：检查 `rg`（ripgrep，强烈推荐用于知识库检索与 `SCHEMA.md` 日记巡检）、`git`（或下载并解压 `.zip` 归档能力）以及 `node`（Node.js ≥ 18，用于执行维护脚本）是否可用。缺失 `rg` 时继续执行其余流程，并在 §2 与 §6 中推荐用户通过 `npm install -g ripgrep` 全局安装。
 2. **知识库现状**：检查 `<库根>` 是否存在；若已存在，逐项检查 `SCHEMA.md`、7 个顶层目录（`00_Inbox/`–`06_Assets/`）、6 份二级 `README.md`（`01_Daily/` 下不建 `README.md`）、`05_Templates/` 既有模板与 `05_Templates/scripts/` 维护脚本及 `ai-memory.base`，并用 `rg` 检查既有相对链接或命名冲突。
-3. **用户全局指令现状**（仅当计划写入全局指令时）：读取目标全局指令文件及同宿主可能存在的其他指令文件，核对是否已有 `## 本地知识库` 或旧记忆章节，排查同一宿主双文件叠加注入风险（例如 Antigravity / Gemini 启用 `GEMINI.md` 时不同时向全局 `AGENTS.md` 写入同一规则）。
+3. **用户全局指令现状**（仅当计划写入全局指令时）：读取目标全局指令文件及同宿主可能存在的其他指令文件，核对是否已有 `## 本地知识库` 或旧记忆章节，排查同一宿主双文件叠加注入风险（例如 Antigravity 同时扫描 `~/.gemini/config/AGENTS.md` 与 `~/.gemini/GEMINI.md`，只选定其中一处维护全局规则，避免两处并存叠加注入）。
 4. **目标项目现状**（仅当指定 `<项目名>` 时）：检查 `<目标仓库路径>` 的生效项目指令、ADR 目录（常见 `docs/adr/`）和工作记录目录（常见 `.scratch/`），以及库内是否已有 `03_Knowledge/<项目名>/`、`04_Projects/<项目名>/` 和目录链接。
 
 将现状归类为「全新建库」「补齐/升级已有库」或「已有库接入项目」。
