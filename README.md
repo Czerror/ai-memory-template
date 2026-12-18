@@ -87,7 +87,7 @@
 
 | 技能 | 用途 |
 |---|---|
-| [ask-me](06_Assets/skills/ask-me/SKILL.md) | 开发、审查与交付代码，编写技术文档，翻译和审校各类文本，优化与评测代理指令和技能。 |
+| [ask-me](06_Assets/skills/ask-me/SKILL.md) | 事实调查与专题研究，开发、审查与交付代码，编写技术文档，翻译和审校各类文本，优化与评测代理指令和技能。 |
 | [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按任务选择模型与思考档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
 | [shell-commands](06_Assets/skills/shell-commands/SKILL.md) | 运行 Shell 命令、跟踪后台作业，验证 PowerShell 交互脚本。适用于 Windows、Git Bash 和 DSH UCRT64。 |
 
