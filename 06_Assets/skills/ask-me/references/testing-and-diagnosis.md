@@ -20,6 +20,8 @@
 - **验证原因**　有多个解释时，按证据强弱和验证成本排序。明确每个解释预期出现的差异，一次只改变一个关键变量。必要时在能区分判断的位置观察状态。证据足以定位首次违反契约的判断后停止扩查。
 - **偶发故障**　固定输入和环境，控制时序或重放事件，记录触发条件、尝试次数和复现次数。无法稳定复现时，保留可核实的结论，说明未证实的原因和下一项能区分判断的检查。
 - **性能回退**　按[性能基准核查清单](benchmark-checklist.md)建立可比基线，在相同条件下比较版本或配置。
+- **同类故障**　定位根因后，在授权查阅范围内检索相同的错误模式，沿调用链核实。修复任务中一并处理范围内已确认的同类缺陷。超出修复范围的只报告位置和影响。
+- **诊断信号**　若经过深入排查才发现关键事实，建议增加能直接暴露该事实、成本低且可持续采集的指标或日志。
 - **修复与收尾**　任务包含修复时，把最小场景用于[测试驱动开发](#测试驱动开发)。交付前清理本次添加的临时诊断代码，执行适用的项目门禁。
 
 ## 缺陷与回归溯源
@@ -32,3 +34,5 @@
 - 在原审查轴中附路径、提交与父提交、行为证据及缺口。独立询问直接回答，避免重复评审。
 
 方法参考 Matt Pocock 的 [tdd](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/tdd)、[diagnosing-bugs](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/diagnosing-bugs)，已按本工作流调整。[MIT 许可](LICENSE-Matt-Pocock.txt)
+
+根因诊断另参考 [pstack 根因修复原则](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/principle-fix-root-causes/SKILL.md)。原作采用 MIT 许可。
