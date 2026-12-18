@@ -63,9 +63,9 @@ metadata:
 
 ## 写作与翻译
 
-**[技术文档编审](references/dsh-writing/README.md#技术文档编审)** · **[各类文本翻译与审校](references/dsh-writing/README.md#翻译与审校)**
+**[技术文档编审](references/writing.md#技术文档编审)** · **[各类文本翻译与审校](references/writing.md#翻译与审校)**
 
-**[精简文档、注释与代理指令](references/dsh-writing/README.md#精简与语义核对)**
+**[精简文档、注释与代理指令](references/writing.md#精简与语义核对)**
 
 ## 代理指令与技能优化
 
