@@ -91,7 +91,7 @@
 | [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按任务选择模型与思考档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
 | [shell-commands](06_Assets/skills/shell-commands/SKILL.md) | 运行 Shell 命令、跟踪后台作业，验证 PowerShell 交互脚本。适用于 Windows、Git Bash 和 DSH UCRT64。 |
 
-从 `dev-workflow` 升级时，请将技能目录和已有指令中的调用名一并更新为 `ask-me`。七组[写作规范与双语示例](06_Assets/skills/ask-me/references/dsh-writing/README.md)随技能提供，按文体和目标语言选读。
+从 `dev-workflow` 升级时，请将技能目录和已有指令中的调用名一并更新为 `ask-me`。[写作、翻译与精简](06_Assets/skills/ask-me/references/dsh-writing/README.md)可离线查阅。核对原文或完整示例时，按需访问页末的来源链接。
 
 按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的技能。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
 

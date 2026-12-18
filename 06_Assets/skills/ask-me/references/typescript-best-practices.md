@@ -21,8 +21,8 @@
 | 真实测试 | 遵守[测试硬约束](../SKILL.md#测试硬约束)。优先使用框架原生测试工具，检查资源释放和泄漏。涉及界面改动时，运行构建产物，核对实际渲染和交互。 |
 | 结构化诊断 | 优先使用结构化日志，提供足以根据标识符定位问题的上下文。交付代码中不保留 `console.log`。 |
 
-**时间范围**　`number` 允许负数。若业务要求时长为有限非负数，按[时间范围示例](typescript-patterns.md#constructive-modeling)在构造时校验一次，内部复用已验证的 `DurationMs`。
+**时间范围**　用起点和时长推算终点时，`durationMs: number` 仍允许 `-1`。若业务要求时长为有限非负数，在输入边界或构造时用 `Number.isFinite(durationMs) && durationMs >= 0` 校验一次。需要区分普通数字和时长时，校验通过后再用品牌类型 `DurationMs`。
 
-其他示例见 [TypeScript 代码模式](typescript-patterns.md)。
+## 来源
 
-本地适配版，依据 [pstack `typescript-best-practices`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/SKILL.md) 编写。原作采用 MIT 许可。
+本页参考 [pstack 类型指南](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/SKILL.md)和 [TypeScript 代码示例](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/references/patterns.md#constructive-modeling)。原作采用 MIT 许可。

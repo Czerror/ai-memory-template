@@ -63,12 +63,9 @@ metadata:
 
 ## 写作与翻译
 
-- **[技术文档编审](references/dsh-writing/README.md#技术文档编审)** · [文档写作规范](references/dsh-writing/doc-writing.zh.md)
-- **[各类文本翻译与审校](references/dsh-writing/README.md#翻译与审校)** · [翻译忠实性](references/dsh-writing/translation-rules.zh.md#忠实性)
+**[技术文档编审](references/dsh-writing/README.md#技术文档编审)** · **[各类文本翻译与审校](references/dsh-writing/README.md#翻译与审校)**
 
-按文体和目标语言选读。DSH 的项目约定仅适用于该仓库。
-
-**[精简文档、注释与代理指令](references/dsh-writing/prose-standard.zh.md#完整保留每项陈述)** · **[写作规范与双语示例](references/dsh-writing/README.md)**
+**[精简文档、注释与代理指令](references/dsh-writing/README.md#精简与语义核对)**
 
 ## 代理指令与技能优化
 
@@ -78,6 +75,7 @@ metadata:
 
 - **语义完整**　精简时保留执行主体、动作、触发条件、时序、约束强度、否定和例外。保留责任归属、副作用、失败方式及后果。
 - **单处维护**　每项规则只在一处完整定义。引用处保留正确执行所需的条件和限制，其余说明链接到原文。
+- **外部资料**　用自己的话提炼执行所需的方法和关键反例。外部原文和长示例只在对应资料末尾附固定版本的远程链接。
 
 修改本技能后从技能根目录运行 `python -B -X utf8 scripts/selfcheck.py`，核对元数据、编码和链接。
 

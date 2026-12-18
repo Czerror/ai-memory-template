@@ -17,4 +17,4 @@
 | [shell-commands](skills/shell-commands/SKILL.md) | 本机 Shell 命令与 PowerShell 交互脚本 |
 | [sync-from-vault.mjs](tools/sync-from-vault.mjs) | 将本地知识库中的通用模板、维护脚本和视图同步到模板仓库，默认只预览 |
 
-技能按需复制整个目录，保留参考文件、脚本与许可。`ask-me` 的部分参考资料改编自 pstack，见 [pstack 许可](skills/ask-me/references/LICENSE)。技能目录审计脚本的来源见[脚本许可](skills/ask-me/scripts/LICENSE)。[写作规范与双语示例](skills/ask-me/references/dsh-writing/README.md)取自 DeepSeek Harness，见 [DSH 许可](skills/ask-me/references/dsh-writing/LICENSE)。同步工具默认以本文件所在目录的上一级为目标，可用 `--target` 指定其他目录。
+技能按需复制整个目录，保留参考文件、脚本与许可。`ask-me` 的部分参考资料改编自 pstack，见 [pstack 许可](skills/ask-me/references/LICENSE)。技能目录审计脚本的来源见[脚本许可](skills/ask-me/scripts/LICENSE)。[写作、翻译与精简](skills/ask-me/references/dsh-writing/README.md)参考 DeepSeek Harness 的文档规范，见 [DSH 许可](skills/ask-me/references/dsh-writing/LICENSE)。同步工具默认以本文件所在目录的上一级为目标，可用 `--target` 指定其他目录。
