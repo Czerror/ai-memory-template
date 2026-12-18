@@ -1,8 +1,8 @@
 ---
 name: ask-me
-description: 核查事实、调查事件成因，开展专题调研、文献研究和证据综合。开发、审查、验证和交付代码，追查缺陷、评估变更影响、实测性能或发版。撰写或审校 PR 标题与正文。编写或审查技术文档。翻译各类文本，或对照原文审校译文。审计和精简代理指令，复盘会话、优化已有技能、排查误触发或漏用，开展消融盲测或估算技能清单的上下文开销。
+description: 核查事实、调查事件成因，开展专题调研、文献研究和证据综合。澄清需求、梳理跨会话决策、建立领域模型、设计模块与接口、验证原型、编写规格和拆分工单。开发、审查、验证和交付代码。开展测试驱动开发、缺陷诊断、回归溯源、影响分析、性能测量或发版。撰写或审校 PR 标题与正文。编写或审查技术文档。翻译各类文本，或对照原文审校译文。审计和精简代理指令，复盘会话、优化已有技能、排查误触发或漏用，开展消融盲测或估算技能清单的上下文开销。
 metadata:
-  short-description: "事实调查与专题研究、代码开发与交付、技术文档编审、各类文本的翻译与审校、代理指令和技能的优化与评测"
+  short-description: "事实调查与专题研究、需求与设计、代码开发与交付、技术文档编审、各类文本的翻译与审校、代理指令和技能的优化与评测"
 ---
 
 # Ask Me
@@ -11,17 +11,27 @@ metadata:
 
 根据当前阶段的目标和交付物选择专业视角。材料的主题不改变受托职责。
 
-主线程根据需求和证据确定技术方案、测试边界、拆票粒度和依赖。专项技能只提供阶段方法，沿用已定范围、授权、技术决策和交付终点。
+主线程根据需求和证据确定技术方案、测试边界、拆票粒度和依赖。各阶段沿用已定范围、授权、技术决策和交付终点。
 
 单独进行审查、审计、调查或研究时，保持只读，按指定范围报告结论与证据。仅核实直接影响判断的引用，不为举例或佐证查阅范围外的项目。
 
-按需选读。长文先定位当前阶段所需章节。
+按当前任务选读对应章节。
+
+## 规划与设计
+
+**[需求澄清](references/requirements-and-decisions.md#需求澄清)** · **[跨会话决策地图](references/requirements-and-decisions.md#跨会话决策地图)** · **[领域建模](references/design.md#领域建模)**
+
+**[模块与接口设计](references/design.md#模块与接口设计)** · **[原型验证](references/design.md#原型验证)**
+
+**[编写规格](references/specification-and-tickets.md#编写规格)** · **[拆分工单](references/specification-and-tickets.md#拆分工单)** · **[跨模块迁移](references/specification-and-tickets.md#跨模块迁移)** · **[工单登记](references/specification-and-tickets.md#工单登记)**
 
 ## 开发模式与交付
 
-**[规划、工单、隔离与实施](references/planning-and-implementation.md)** · **[审查、封板与交付](references/review-and-delivery.md)** · **[发版、重试与核验](references/release.md)**
+**[工作区隔离](references/planning-and-implementation.md#工作区隔离)** · **[逐票实施](references/planning-and-implementation.md#逐票实施)** · **[实施与验证](references/planning-and-implementation.md#实施与验证)** · **[提交改动](references/planning-and-implementation.md#提交改动)**
 
-**[起草与审校 PR 标题和正文](references/review-and-delivery.md#pr-文案)**
+**[封板门禁](references/review-and-delivery.md#2-封板门禁)** · **[本地交付](references/review-and-delivery.md#31-本地交付)** · **[远程交付](references/review-and-delivery.md#32-远程交付)** · **[合入后收尾](references/review-and-delivery.md#4-合入后收尾)**
+
+**[起草与审校 PR 标题和正文](references/pr-writing.md)** · **[发版、重试与核验](references/release.md)**
 
 只做规划时交付方案或票单，要求实施时推进到约定结果。发版单独执行。提交条件、分支、工单、隔离、门禁、合入和构建参数以用户要求为先，未指定的查当前分支 `AGENTS.md`。
 
@@ -39,11 +49,11 @@ metadata:
 
 **[影响半径分析](references/blast-radius.md#执行步骤)**　核查改动对其他模块或调用方的影响。调用路径、并发时序或异常状态存疑时，核实可达性。
 
-**[缺陷与回归溯源](references/review-and-delivery.md#缺陷与回归溯源)**
+## 诊断与分析
+
+**[缺陷诊断](references/testing-and-diagnosis.md#缺陷诊断)** · **[缺陷与回归溯源](references/testing-and-diagnosis.md#缺陷与回归溯源)**
 
 **[性能诊断、版本比较、技术选型与热路径验收](references/benchmark-checklist.md)** · **[代码定位、命名冲突与模块边界](references/code-discoverability.md)**
-
-大型 TypeScript 或 Swift 项目跨模块排查用 `project-structure`。已知文件或符号时直接检索。
 
 ## 调查与研究
 
@@ -95,6 +105,8 @@ metadata:
 
 ### 测试硬约束
 
+用户要求测试先行或修复代码缺陷时，按**[测试驱动开发](references/testing-and-diagnosis.md#测试驱动开发)**先确认用例能暴露缺失或错误的行为，再验证同一用例通过。
+
 - **集成测试**　代码变更用真实实现做集成测试，断言可观察行为。允许启动辅助服务。本地可运行的组件禁用 Mock，仅对无法在本地运行的外部服务使用替身或契约测试。未经授权不新建测试框架。
 - **端到端测试**　按影响范围执行文档驱动的 E2E。跨模块契约变更、关键流程改造或项目明确要求时执行完整 E2E。项目未强制时，无 E2E 规格、纯内部库或一次性脚本可免 E2E，仍须做集成测试并说明未覆盖范围。
 
@@ -102,5 +114,4 @@ metadata:
 
 - 委派与写区交接按 `subagent-delegation` 执行。
 - 保留用户改动和有意删除的文件。仅在当前分支缺失指令文件、任务明确需要且项目备份相符时恢复。禁用 `reset --hard`、`clean` 和直推集成或发布分支。发版按项目流程同步分支。不启停现役服务。
-- 连续任务涉及 `wayfinder`、`to-spec`、`to-tickets` 时直接读对应 `SKILL.md`。设计、原型、诊断按需用 `domain-modeling`、`prototype`、`diagnosing-bugs`，其他专项方法见阶段参考。
-- 外部技能缺失时首次说明名称与来源，能满足同一验收标准就继续。交付时列明未采用的规程和安装入口。Matt 的[工程技能](https://github.com/mattpocock/skills/tree/main/skills/engineering)按名称查子目录，另见 [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)。
+- 外部技能缺失时首次说明名称与来源。能满足同一验收标准就继续，交付时列明未采用的规程和安装入口。
