@@ -27,6 +27,6 @@
 
 说明行为变化。逐项标明关键前提的证据等级、依据和适用范围，实测时附关键输出。仅有静态证据时注明「未实测」。证据不足的前提标为「未证实」，说明缺口和最小验证方法。
 
-对已证实的风险，写明触发条件、影响、严重程度、`file:line` 和复现方法。只在有数据时估计触发概率。单列已排除的风险及理由。代码变更仍须满足[测试硬约束](../SKILL.md#测试硬约束)和项目门禁。
+对已证实的风险，写明触发条件、影响、严重程度、`file:line` 和复现方法。只在有数据时估计触发概率。单列已排除的风险及理由。代码变更仍须满足[测试硬约束](testing-and-diagnosis.md#测试硬约束)和项目门禁。
 
 本地适配版，依据 [pstack `blast-radius`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/blast-radius/SKILL.md) 编写。原作采用 MIT 许可。
