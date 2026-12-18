@@ -95,7 +95,7 @@
 
 按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的技能。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
 
-在仓库根目录运行 `python -B -X utf8 06_Assets/skills/ask-me/scripts/selfcheck.py` 可检查 `ask-me` 的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/ask-me/references/skill-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
+在仓库根目录运行 `python -B -X utf8 06_Assets/skills/ask-me/scripts/selfcheck.py` 可检查 `ask-me` 的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/ask-me/references/skill-catalog-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
 
 运行 [PowerShell 菜单验证脚本](06_Assets/skills/shell-commands/references/test-harness.md)需要 PowerShell 7。核对目标脚本的输入和输出编码后，按需指定 `-InputCodePage` 和 `-OutputCodePage`。
 
