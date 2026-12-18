@@ -13,7 +13,7 @@
 | 资源 | 用途 |
 |---|---|
 | [ask-me](skills/ask-me/SKILL.md) | 代码开发与交付、技术文档编审、各类文本的翻译与审校、代理指令和技能的优化与评测 |
-| [subagent-delegation](skills/subagent-delegation/SKILL.md) | 子代理分工与模型选型、成员复用、写区交接和结果验收 |
+| [subagent-delegation](skills/subagent-delegation/SKILL.md) | 子代理分工与推理档位、成员复用、写区交接和结果验收 |
 | [shell-commands](skills/shell-commands/SKILL.md) | 本机 Shell 命令与 PowerShell 交互脚本 |
 | [sync-from-vault.mjs](tools/sync-from-vault.mjs) | 将本地知识库中的通用模板、维护脚本和视图同步到模板仓库，默认只预览 |
 

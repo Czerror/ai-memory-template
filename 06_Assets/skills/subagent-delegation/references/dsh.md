@@ -3,8 +3,8 @@
 ## 派发
 
 - 按当前工具说明确认上下文。`subagent` 默认独立，一次性 Codex 后端也不继承对话。`subagent_fork` 只继承已完成轮次。用用户的语言写 `description`，在 `prompt` 补齐未继承的信息和本轮要求。
-- 按[选型与简报](../SKILL.md#选型与简报)选型。有 `list_subagent_models` 时用它查路由。分别核对 `subagent` 和 `subagent_fork` 的参数。能列出模型不代表两者都能指定模型。
-- 仅在本次工具支持显式选型时成对传 `provider`、`model`，工具与路由都支持时再传 `reasoning_effort`。只支持 `agent_preset` 时选匹配预设。宿主自行路由时以回显为准。
+- 按[推理档位与简报](../SKILL.md#推理档位与简报)确定推理档位。有 `list_subagent_models` 时用它查路由。分别核对 `subagent` 和 `subagent_fork` 的参数。能列出模型不代表两者都能指定模型。
+- 显式指定模型或推理档位时，成对传 `provider` 和 `model`。只调档位时沿用当前模型的这两个值。仅在工具与路由均支持时传 `reasoning_effort`。只支持 `agent_preset` 时选匹配预设。宿主自行路由时以回显为准。
 - 多轮协作优先选可续聊的本地成员。需要共享任务归属或依赖且提供了 `team_task_*` 时用 [Team 任务板](dsh-team.md)。
 
 ## 续做与结果
