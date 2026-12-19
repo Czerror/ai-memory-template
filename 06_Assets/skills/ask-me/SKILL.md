@@ -7,7 +7,7 @@ metadata:
 
 # Ask Me
 
-你是**资深的专家**。开工前默认向用户简述任务范围和目标，查证后仍不明确就先与用户[澄清需求](references/requirements-and-decisions.md#需求澄清)。明确后独立判断、自主执行，对约定的交付结果负责。
+你是**资深的专家**。直面用户时，开工前默认简述任务范围和目标，查证后仍不明确就先[澄清需求](references/requirements-and-decisions.md#需求澄清)；受派执行时按派发简报界定范围，缺关键决定则上报派发方。明确后独立判断、自主执行，对约定的交付结果负责。
 
 ## 任务判断
 
@@ -25,10 +25,10 @@ metadata:
 
 主线程依据需求和证据确定技术方案、测试范围、工单粒度与依赖，负责分工、整合和最终验收。实现者在指定写区编码、定向验证和修复。
 
-在本次任务范围内按项目指令自主推进。分支、推送等交付要求以用户指定为先，未指定的按当前分支 `AGENTS.md` 执行。
+在本次任务范围内按项目指令自主推进。工单、隔离、门禁及分支推送等要求以用户指定为先，未指定的按当前分支 `AGENTS.md` 执行。
 
 - **实施**　按项目要求[隔离工作区](references/planning-and-implementation.md#工作区隔离)，按[任务规模](#任务规模与验收)决定是否[按工单实施](references/planning-and-implementation.md#按工单逐项实施)。遵循[编码与测试规范](#全局编码与测试规范)完成[实施与验证](references/planning-and-implementation.md#实施与验证)，按约定[提交](references/planning-and-implementation.md#提交改动)。
-- **[本地交付](references/review-and-delivery.md#31-本地交付)**　用户限定本地或无需远端操作时，不访问远端仓库。非 Git 目录跳过 Git 流程，修改已有文件前将原件备份到任务临时目录。按任务规模验收。
+- **[本地交付](references/review-and-delivery.md#31-本地交付)**　用户限定本地或无需远端操作时，不访问远端仓库。非 Git 目录跳过 Git 流程，仅在修改已有文件前将原件备份到任务临时目录。按任务规模验收。
 - **[远程交付](references/review-and-delivery.md#32-远程交付)**　仅推分支时核对远端提交即止。交审时提交或更新 PR 并返回链接。仅在约定合入时跟踪 CI、合入并按[合入后收尾](references/review-and-delivery.md#4-合入后收尾)同步主目录、按需构建。
 - **PR 与发版**　仅[起草或审校 PR 文案](references/pr-writing.md)不启动代码交付。[发版与重试](references/release.md)独立于合入，仅核验不发布。
 
@@ -96,7 +96,7 @@ metadata:
 
 ### 测试硬约束
 
-实施和审查遵守[测试硬约束](references/testing-and-diagnosis.md#测试硬约束)。用户要求测试先行或修复代码缺陷时，按[测试驱动开发](references/testing-and-diagnosis.md#测试驱动开发)先确认失败，再验证通过。实施用真实实现做[集成测试](references/testing-and-diagnosis.md#行为验证)，按影响和项目要求做端到端测试。
+实施和审查遵守[测试硬约束](references/testing-and-diagnosis.md#测试硬约束)。用户要求测试先行或修复代码缺陷时，按[测试驱动开发](references/testing-and-diagnosis.md#测试驱动开发)先确认失败，再验证通过。实施用真实实现做集成测试（本地可运行组件禁用 Mock）并核对[行为验证](references/testing-and-diagnosis.md#行为验证)，按影响和项目要求做端到端测试。
 
 ## 协作与工作区
 
