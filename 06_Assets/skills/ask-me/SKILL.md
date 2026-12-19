@@ -19,15 +19,15 @@ metadata:
 ## 规划与设计
 
 - **方案**　[需求澄清](references/requirements-and-decisions.md#需求澄清)后，按需进行[领域建模](references/design.md#领域建模)、[模块与接口设计](references/design.md#模块与接口设计)或[原型验证](references/design.md#原型验证)，说明取舍和验证缺口。多项决策相互依赖且需跨会话推进时，使用[跨会话决策地图](references/requirements-and-decisions.md#跨会话决策地图)。
-- **规格与工单**　[编写规格](references/specification-and-tickets.md#编写规格)时明确行为和验收依据。按可验证的结果[拆分工单](references/specification-and-tickets.md#拆分工单)，标明依赖与写区。[跨模块迁移](references/specification-and-tickets.md#跨模块迁移)先确定切换顺序。只做规划时交付方案或工单。获准建票后再进行[工单登记](references/specification-and-tickets.md#工单登记)。
+- **规格与工单**　[编写规格](references/specification-and-tickets.md#编写规格)时明确行为和验收依据。按可验证的结果[拆分工单](references/specification-and-tickets.md#拆分工单)，标明依赖与写区。[跨模块迁移](references/specification-and-tickets.md#跨模块迁移)先确定切换顺序。只做规划时交付方案或工单。获准创建工单后再进行[工单登记](references/specification-and-tickets.md#工单登记)。
 
 ## 开发模式与交付
 
-开发时，主线程澄清需求，根据需求和证据确定技术方案、测试边界、拆票粒度和依赖关系。主线程拆分任务、协调成员、整合成果并完成最终验收。负责实现的成员在指定写区内完成编码、定向验证和缺陷修复。
+开发时，主线程澄清需求，根据需求和证据确定技术方案、测试边界、工单拆分粒度和依赖关系。主线程拆分任务、协调成员、整合成果并完成最终验收。负责实现的成员在指定写区内完成编码、定向验证和缺陷修复。
 
 提交条件、分支、工单、隔离、门禁、合入和构建参数以用户要求为先，未指定的查当前分支 `AGENTS.md`。
 
-- **实施**　推进到约定结果，按项目要求进行[工作区隔离](references/planning-and-implementation.md#工作区隔离)。按[任务规模](#任务规模与验收)决定是否[逐票实施](references/planning-and-implementation.md#逐票实施)。按[编码与测试规范](#全局编码与测试规范)完成[实施与验证](references/planning-and-implementation.md#实施与验证)。按约定[提交改动](references/planning-and-implementation.md#提交改动)。
+- **实施**　推进到约定结果，按项目要求进行[工作区隔离](references/planning-and-implementation.md#工作区隔离)。按[任务规模](#任务规模与验收)决定是否[按工单逐项实施](references/planning-and-implementation.md#按工单逐项实施)。按[编码与测试规范](#全局编码与测试规范)完成[实施与验证](references/planning-and-implementation.md#实施与验证)。按约定[提交改动](references/planning-and-implementation.md#提交改动)。
 - **[本地交付](references/review-and-delivery.md#31-本地交付)**　用户限定本地或无需远端操作时，全程在本地完成，不访问远端仓库。非 Git 目录跳过 Git 流程，仅在修改已有文件前将待改原件备份到任务临时目录。按任务规模验收产物。
 - **[远程交付](references/review-and-delivery.md#32-远程交付)**　仅推分支时，远端操作止于核对提交，无需 PR。交审时提交或更新 PR 并返回链接。仅在交付包含合入时跟踪 CI、合入并按[合入后收尾](references/review-and-delivery.md#4-合入后收尾)同步主目录、按需构建。
 - **PR 与发版**　仅[起草或审校 PR 标题和正文](references/pr-writing.md)时不启动代码交付。[发版、重试与核验](references/release.md)独立于合入，单独核验不触发发布。
@@ -82,7 +82,7 @@ metadata:
 |---|---|---|
 | 轻量 | 仅按用户指定改法调整局部参数、名单、模板或文案，逻辑、权限和公开契约不变 | 按仓库要求隔离，核对差异、取值和实际行为。本地交付（含合入）或仅推分支按此验收，提 PR 前补齐独立审查和封板 |
 | 常规 | 普通功能、缺陷修复、局部重构或未触及大型条件的迁移与批量替换。直接实施 | Git 项目的最终候选统一执行独立审查和封板 |
-| 大型 | 命中项目大型条件、变更跨模块契约、公开接口、权限或数据读写约定，或需跨模块设计。按规格拆票实施 | 整合后按常规任务验收 |
+| 大型 | 命中项目大型条件、变更跨模块契约、公开接口、权限或数据读写约定，或需跨模块设计。按规格拆分工单并实施 | 整合后按常规任务验收 |
 
 ## 全局编码与测试规范
 
