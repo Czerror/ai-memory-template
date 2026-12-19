@@ -30,7 +30,7 @@ try:
 except ImportError:  # pragma: no cover
     yaml = None
 
-TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".py", ".json", ".txt"}
+TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".py", ".json", ".txt", ".ps1"}
 LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
 FENCE_RE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)

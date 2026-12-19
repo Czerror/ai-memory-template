@@ -27,7 +27,7 @@
 
 ## 实施与验证
 
-按[编码规范](#编码规范)实施。按[测试硬约束](testing-and-diagnosis.md#测试硬约束)验证行为。涉及复杂 TypeScript 类型建模、断言清理或外部数据解析时，按需读[TypeScript 最佳实践](typescript-best-practices.md)。轻量配置修正可直接对比改动前后的实际行为。
+按[编码规范](#编码规范)实施。按[测试硬约束](testing-and-diagnosis.md#测试硬约束)验证行为。涉及复杂 TypeScript 类型建模、断言清理或外部数据解析时，按需读 [TypeScript 最佳实践](typescript-best-practices.md)。轻量配置修正可直接对比改动前后的实际行为。
 
 ## 提交改动
 

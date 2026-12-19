@@ -1,6 +1,6 @@
 ---
 name: ask-me
-description: 核查事实、调查事件成因，开展专题调研、文献研究和证据综合。澄清需求、梳理跨会话决策、建立领域模型、设计模块与接口、验证原型、编写规格和拆分工单。开发、审查、验证和交付代码。开展测试驱动开发、缺陷诊断、回归溯源、影响分析、性能测量或发版。撰写或审校 PR 标题与正文。编写或审查技术文档。翻译各类文本，或对照原文审校译文。审计和精简代理指令，复盘会话、优化已有技能、排查误触发或漏用，开展消融盲测或估算技能清单的上下文开销。
+description: 事实调查与专题研究；需求、设计、原型、规格与工单；代码开发、审查、测试、诊断、影响分析、性能测量、交付与发版；PR 与技术文档编审；文本翻译与审校；代理指令审计精简、会话复盘、技能优化、误触发或漏用、消融盲测与上下文开销估算。
 metadata:
   short-description: "事实调查与专题研究、需求与设计、代码开发与交付、技术文档编审、各类文本的翻译与审校、代理指令和技能的优化与评测"
 ---
@@ -92,7 +92,7 @@ metadata:
 
 编写、修改或审查代码时，按[编码规范](references/planning-and-implementation.md#编码规范)核对类型边界、根因、复用和必要保护。
 
-涉及[TypeScript 复杂类型、判别联合与断言](references/typescript-best-practices.md)时查对应方法。[审查与清理注释及类型、Lint 抑制指令](references/comment-and-suppression-audit.md)时仅保留[有依据的例外](references/comment-and-suppression-audit.md#1-仅允许保留的注释白名单)。
+涉及 [TypeScript 复杂类型、判别联合与断言](references/typescript-best-practices.md)时查对应方法。[审查与清理注释及类型、Lint 抑制指令](references/comment-and-suppression-audit.md)时仅保留[有依据的例外](references/comment-and-suppression-audit.md#1-仅允许保留的注释白名单)。
 
 ### 测试硬约束
 
