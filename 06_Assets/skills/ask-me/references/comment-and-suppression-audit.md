@@ -10,7 +10,7 @@
 
 1. **许可证或法律声明头**。
 2. **外部约束**　说明外部依赖、平台、供应商或协议强制要求的非显然行为。先在当前可达路径上核实。
-3. **格式与抑制指令**　可保留 `// prettier-ignore`。Lint 抑制仅限经核实规则有缺陷、过于苛细或只涉及样式，且不掩盖真实缺陷或削弱正确性、安全性检查的情况。保留合规抑制指令（含覆盖率忽略）及契约允许的空 `catch` 的必要理由。理由有误时据实更正。
+3. **格式与抑制指令**　可保留 `// prettier-ignore`。Lint 抑制仅限经核实规则有缺陷、过于苛细或只涉及样式，且不掩盖真实缺陷或削弱正确性、安全性检查的情况。保留合规抑制指令（含覆盖率忽略）及其必要理由，以及契约允许的空 `catch` 的必要理由。理由有误时据实更正。
 4. **公共 API 契约文档注释**。
 5. **待办与依据**　保留仍有效的 `TODO` 和 Issue 引用，以及解释约束的 RFC 或其他标准条款。
 6. **实现和类型无法表达的必要说明**　说明跨调用点的时序、并发约束、资源所有权或安全边界，以及违反约束的后果。常量依赖实测标定时，保留测量条件、结果和取值依据。测试设计难以从用例看出时，解释为何需要特定夹具、入口或断言，不逐步解说测试。
@@ -35,4 +35,4 @@
 
 报告涉及的文件数、删除的注释数、经核实的保留项、根因修复和新增检查。说明尚未落实的约束和超出范围的问题。
 
-本地适配版，依据 [pstack `no-comments`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/no-comments/SKILL.md) 与 [`comment-sicko.md`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/agents/comment-sicko.md) 编写。注释保留条件另参考 DeepSeek Harness 的[文字取舍](https://github.com/deepseek-ai/deepseek-harness/blob/d87fa15ef2c744cab21b4684eb7bd3d882c36a39/.agents/skills/dsh-prose-standard/SKILL.md)与[过程叙述清理](https://github.com/deepseek-ai/deepseek-harness/blob/d87fa15ef2c744cab21b4684eb7bd3d882c36a39/.agents/skills/dsh-trim-cot-leakage/SKILL.md)。原作均采用 MIT 许可。
+本地适配版，依据 [pstack `no-comments`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/no-comments/SKILL.md) 与 [`comment-sicko.md`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/agents/comment-sicko.md) 编写。注释保留条件另参考 DeepSeek Harness 的[文字取舍](https://github.com/deepseek-ai/deepseek-harness/blob/d87fa15ef2c744cab21b4684eb7bd3d882c36a39/.agents/skills/dsh-prose-standard/SKILL.md)与[过程叙述清理](https://github.com/deepseek-ai/deepseek-harness/blob/d87fa15ef2c744cab21b4684eb7bd3d882c36a39/.agents/skills/dsh-trim-cot-leakage/SKILL.md)。[pstack MIT 许可](LICENSE-pstack.txt) · [DeepSeek Harness 许可](LICENSE-DeepSeek.txt)

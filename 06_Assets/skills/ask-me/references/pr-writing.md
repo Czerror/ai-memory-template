@@ -4,7 +4,7 @@
 
 ## PR 标题
 
-标题遵循仓库约定。未规定时采用 `类型(作用域): 摘要`，作用域和摘要沿用仓库语言，默认中文。根据整个 PR 的改动确定类型和作用域。
+标题遵循仓库约定；未规定时采用 `类型(作用域): 摘要`。摘要沿用仓库语言，默认使用简体中文。根据整个 PR 的改动确定类型和作用域。
 
 ## PR 正文
 
@@ -32,4 +32,4 @@
 
 正文概括整个 PR。更新时对照最新差异，保留仍有效的内容，替换失效的结论。按需引用已有测试输出、截图或录屏。缺少改动前的实测结果时，区分推断和观察，不为填充模板重跑检查或另存材料。
 
-正文结构根据 [pstack 的 PR 撰写指南](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/poteto-mode/playbooks/opening-a-pr.md) 做了本地适配。原作采用 MIT 许可。
+正文结构根据 [pstack 的 PR 撰写指南](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/poteto-mode/playbooks/opening-a-pr.md) 做了本地适配。[MIT 许可](LICENSE-pstack.txt)

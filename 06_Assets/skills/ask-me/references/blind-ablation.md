@@ -30,4 +30,4 @@
 
 待测变体、确定性检查与评分标准、逐候选观察、评审结论（如有）、适用时的匿名配对样例、综合分析及建议（采纳、裁剪或驳回）。
 
-本地适配版，依据 [pstack `poteto-mode/playbooks/eval.md`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/poteto-mode/playbooks/eval.md) 编写。原作采用 MIT 许可。
+本地适配版，依据 [pstack `poteto-mode/playbooks/eval.md`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/poteto-mode/playbooks/eval.md) 编写。[MIT 许可](LICENSE-pstack.txt)

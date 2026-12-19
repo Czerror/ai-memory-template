@@ -31,4 +31,4 @@
 
 PR 正文列出关键结果，详细数据按全局「交付」和项目约定留存。
 
-本地适配版，依据 [pstack `benchmark-checklist`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/benchmark-checklist/SKILL.md) 编写。原作采用 MIT 许可。
+本地适配版，依据 [pstack `benchmark-checklist`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/benchmark-checklist/SKILL.md) 编写。[MIT 许可](LICENSE-pstack.txt)

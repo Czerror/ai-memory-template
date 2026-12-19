@@ -26,4 +26,4 @@
 
 ## 来源
 
-本页参考 [pstack 类型指南](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/SKILL.md)和 [TypeScript 代码示例](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/references/patterns.md#constructive-modeling)。原作采用 MIT 许可。
+本页参考 [pstack 类型指南](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/SKILL.md)和 [TypeScript 代码示例](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/typescript-best-practices/references/patterns.md#constructive-modeling)。[MIT 许可](LICENSE-pstack.txt)

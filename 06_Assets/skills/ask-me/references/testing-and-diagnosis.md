@@ -42,4 +42,4 @@
 
 方法参考 Matt Pocock 的 [tdd](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/tdd)、[diagnosing-bugs](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/diagnosing-bugs)，已按本工作流调整。[MIT 许可](LICENSE-Matt-Pocock.txt)
 
-根因诊断另参考 [pstack 根因修复原则](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/principle-fix-root-causes/SKILL.md)。原作采用 MIT 许可。
+根因诊断另参考 [pstack 根因修复原则](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/principle-fix-root-causes/SKILL.md)。[MIT 许可](LICENSE-pstack.txt)

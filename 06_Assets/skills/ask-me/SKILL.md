@@ -13,13 +13,13 @@ metadata:
 
 - **交付物**　按交付物选择专业视角，材料主题不改变职责。只翻译审查意见时不启动代码审查。
 - **范围与授权**　沿用已定范围、授权、技术决策和交付终点。单独进行审查、审计、调查或研究时，保持只读，按指定范围报告结论与证据。仅核实直接影响判断的引用，不为举例或佐证查阅范围外的项目。
-- **方法与证据**　按需选读，优先验证能改变结论的前提。
+- **方法与证据**　按需选读对应方法页，优先验证能改变结论的前提。
 - **验收与停止**　先确定可观察的通过条件。交付前核对结果并说明验证缺口。按约定收尾后停止。
 
 ## 规划与设计
 
 - **方案**　[需求澄清](references/requirements-and-decisions.md#需求澄清)后，按需进行[领域建模](references/design.md#领域建模)、[模块与接口设计](references/design.md#模块与接口设计)或[原型验证](references/design.md#原型验证)，说明取舍和验证缺口。多项决策相互依赖且需跨会话推进时，使用[跨会话决策地图](references/requirements-and-decisions.md#跨会话决策地图)。
-- **规格与票单**　[编写规格](references/specification-and-tickets.md#编写规格)时明确行为和验收依据。按可验证的结果[拆分工单](references/specification-and-tickets.md#拆分工单)，标明依赖与写区。[跨模块迁移](references/specification-and-tickets.md#跨模块迁移)先确定切换顺序。只做规划时交付方案或票单。获准建票后再进行[工单登记](references/specification-and-tickets.md#工单登记)。
+- **规格与工单**　[编写规格](references/specification-and-tickets.md#编写规格)时明确行为和验收依据。按可验证的结果[拆分工单](references/specification-and-tickets.md#拆分工单)，标明依赖与写区。[跨模块迁移](references/specification-and-tickets.md#跨模块迁移)先确定切换顺序。只做规划时交付方案或工单。获准建票后再进行[工单登记](references/specification-and-tickets.md#工单登记)。
 
 ## 开发模式与交付
 
@@ -40,7 +40,7 @@ metadata:
 
 - **单独审查**　限于委托范围，给出问题位置、证据和影响。
 - **交付审查**　按任务规模和交付终点确定[独立审查](references/review-and-delivery.md#1-交付前独立审查)与[封板门禁](references/review-and-delivery.md#2-封板门禁)要求。
-- **[影响半径分析](references/blast-radius.md#执行步骤)**　核查改动对其他模块或调用方的影响。沿调用路径核实时序、异常状态和可达性。逐项报告关键安全前提的[证据等级](references/blast-radius.md#确信度分级)和验证缺口。
+- **[影响半径分析](references/blast-radius.md)**　核查改动对其他模块或调用方的影响。沿调用路径核实时序、异常状态和可达性。逐项报告关键安全前提的[证据等级](references/blast-radius.md#证据等级)和验证缺口。
 
 ## 诊断与分析
 
@@ -87,6 +87,7 @@ metadata:
 ## 全局编码与测试规范
 
 编写、修改或审查代码时，按[编码规范](references/planning-and-implementation.md#编码规范)核对类型边界、根因、复用和必要保护。
+
 涉及[TypeScript 复杂类型、判别联合与断言](references/typescript-best-practices.md)时查对应方法。[审查与清理注释及类型、Lint 抑制指令](references/comment-and-suppression-audit.md)时仅保留[有依据的例外](references/comment-and-suppression-audit.md#1-仅允许保留的注释白名单)。
 
 ### 测试硬约束

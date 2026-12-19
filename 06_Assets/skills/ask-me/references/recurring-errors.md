@@ -31,4 +31,4 @@
 
 列出每个错误类的历史证据、选用的根治层级，以及放弃更高层级的具体原因。
 
-本地适配版，依据 [pstack `correct`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md) 与 [`principle-encode-lessons-in-structure`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/principle-encode-lessons-in-structure/SKILL.md) 编写。原作采用 MIT 许可。
+本地适配版，依据 [pstack `correct`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md) 与 [`principle-encode-lessons-in-structure`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/principle-encode-lessons-in-structure/SKILL.md) 编写。[MIT 许可](LICENSE-pstack.txt)

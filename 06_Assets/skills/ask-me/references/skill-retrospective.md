@@ -40,4 +40,4 @@
 
 修改前按全局「修改技能」核对真实来源和各宿主副本。只修改获授权的源文件或独立副本，不直接编辑宿主的插件缓存。
 
-本地适配版，依据 [pstack `reflect`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/reflect/SKILL.md) 编写。原作采用 MIT 许可。
+本地适配版，依据 [pstack `reflect`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/reflect/SKILL.md) 编写。[MIT 许可](LICENSE-pstack.txt)

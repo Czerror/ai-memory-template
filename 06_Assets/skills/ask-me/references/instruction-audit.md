@@ -33,4 +33,4 @@
 - 评测有效时，按预注册判据裁减未达门槛的内容，不事后放宽门槛或另找理由保留。仅在授权范围内执行，超出范围只给建议。删除整个技能或同步独立副本须有相应授权。
 - 对反复出现的可机械判定问题，优先用类型、Lint 或测试拦截。
 
-本地适配版，依据 [pstack `no-prose`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/no-prose/SKILL.md) 编写。原作采用 MIT 许可。
+本地适配版，依据 [pstack `no-prose`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/no-prose/SKILL.md) 编写。[MIT 许可](LICENSE-pstack.txt)
