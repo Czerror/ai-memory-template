@@ -31,7 +31,9 @@ PID 可能复用，逐项比对本次启动记录。CIM 的 `CreationDate` 已�
 
 ## 删除前核对
 
-`Resolve-Path -LiteralPath` 后检查目标和父目录的目录联接与符号链接；整删非空目录前一并确认内部无链接，不能仅比对字符串前缀。路径核实与删除分两次执行。
+用 `Resolve-Path -LiteralPath` 核实路径和授权范围，不能仅比对字符串前缀。沿原路径从根目录逐级检查到目标，用 `Get-Item -LiteralPath '<待查绝对路径>' -Force -ErrorAction Stop` 核对 `Attributes` 和 `LinkType`。
+
+整删非空目录前，用 `Get-ChildItem -LiteralPath '<已核实的目录绝对路径>' -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop` 检查内部重解析点，不跟随链接。发现符号链接、目录联接、无法判定的重解析点或检查未完整成功时，保留并报告。核对、删除、复查分别调用。
 
 每次只删一个已核实的目标路径。命令固定以 `Remove-Item -LiteralPath '<已核实的完整绝对路径>'` 开头，单引号内直接写路径原文；已核实边界且内部无链接的非空目录可加 `-Recurse`（只读项按需加 `-Force`），禁止递归遍历批量删除。删除命令不得传入环境变量或其他变量，不插值、不拼接。单独执行，删后复查。工作树另见 [Windows 临时工作树](../SKILL.md#windows-临时工作树)。
 
