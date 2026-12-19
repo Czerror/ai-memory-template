@@ -41,6 +41,7 @@ metadata:
 - **单独审查**　限于委托范围，给出问题位置、证据和影响。
 - **交付审查**　按任务规模和交付终点确定[独立审查](references/review-and-delivery.md#1-交付前独立审查)与[封板门禁](references/review-and-delivery.md#2-封板门禁)要求。
 - **[影响半径分析](references/blast-radius.md)**　核查改动对其他模块或调用方的影响。沿调用路径核实时序、异常状态和可达性。逐项报告关键安全前提的[证据等级](references/blast-radius.md#证据等级)和验证缺口。
+- **[编写与验证审查规则](references/review-standards.md#编写与验证审查规则)**　明确违规条件，验证规则能否区分违规、相近但合规和无关的变更。
 
 ## 诊断与分析
 
@@ -65,7 +66,8 @@ metadata:
 ## 代理指令与技能优化
 
 - **[根治重复错误](references/recurring-errors.md)**　优先用可验证的机制拦截。[审计与精简指令或技能](references/instruction-audit.md)时，区分已强制执行的规则和仍需判断的限制。
-- **[复盘会话、优化技能、排查误触发或漏用](references/skill-retrospective.md)**　核对入口是否可见、代理是否读到正文、行为是否符合要求。
+- **[会话复盘](references/skill-retrospective.md#会话复盘)**　筛选能长期改善已有技能的经验，按授权范围[提出建议或实施调优](references/skill-retrospective.md#提案与实施)。
+- **[技能触发诊断](references/skill-retrospective.md#技能触发诊断)**　排查误触发或漏用时，区分入口可见、正文读取和实际执行。
 - **[指令、提示词与技能消融盲测](references/blind-ablation.md)**　按预注册判据取舍。[估算技能清单开销](references/skill-catalog-budget.md)时区分磁盘清单与宿主实际展示。
 
 - **语义完整**　精简时保留执行主体、动作、触发条件、时序、约束强度、否定和例外。保留责任归属、副作用、失败方式及后果。
