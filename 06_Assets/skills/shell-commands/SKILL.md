@@ -15,24 +15,26 @@ metadata:
 
 - **会话变量**　使用任务专属名称，避开 `$HOME`、`$TEMP`、`$PROFILE`、`$PWD`、`$PSHOME` 等。PowerShell 变量名不区分大小写，家目录通过 `$env:USERPROFILE` 只读访问。
 - **仓库命令**　在任务临时根目录运行 `git -C "$Repo" <cmd>`、`pnpm --dir "$Repo" <script>`。`$Repo` 用绝对路径，脚本查仓库 `package.json`。
-- **临时目录**　测试或执行会产生临时文件的仓库命令时，在同次调用中将 `TEMP`、`TMP` 指向已创建的任务专属目录 `$Task`。Git Bash 或 DSH UCRT64 启动 Windows 程序时，先用 `TaskWin=$(cd -- "${Task:?}" && pwd -W)` 取得 Windows 绝对路径，成功后执行 `export TEMP="$TaskWin" TMP="$TaskWin"`。
+- **临时目录**　测试或运行会生成临时文件的仓库命令时，在同次调用中把 `TEMP`、`TMP` 指向已建的任务专属目录 `$Task`。Git Bash 或 DSH UCRT64 启动 Windows 程序前，先用 `TaskWin=$(cd -- "${Task:?}" && pwd -W)` 取 Windows 绝对路径，成功后执行 `export TEMP="$TaskWin" TMP="$TaskWin"`。
 
 ## 输入与输出
 
-- 测试和构建先看终端输出，不足再查日志。大文件用 `rg` 定位。需保留完整非敏感输出或统计耗时排名时，重定向到任务目录再解析。测试进程不接筛选管道。
-- 重复测量时，优先读取目标指标、耗时和退出状态。指标缺失、结果异常或执行失败时，再按需查阅相关诊断输出。
+- 测试和构建先看终端，不足再查日志。大文件用 `rg` 定位。需保留完整非敏感输出或统计耗时排名时，重定向到任务目录再解析。测试进程不接筛选管道。
+- 重复测量先看目标指标、耗时和退出状态。指标缺失、结果异常或执行失败时，再按需查诊断输出。
 - 原生程序返回后立即保存退出码，Bash 用 `$?`，PowerShell 用 `$LASTEXITCODE`。独立调用解析输出后传回原退出码。
 - 非交互程序按行读入时可用 `printf '%s\n' ... | "$exe"`，写端关闭后可读到 EOF。
 - **编写 PowerShell 脚本**　菜单见[输入与退出](references/interactive-script.md#输入与退出)，启动器见[后台服务](references/interactive-script.md#后台服务)。
-- **验证 PowerShell 脚本**　用预定输入验证短菜单时查[重定向输入](references/test-harness.md#1-重定向输入)，验证真实交互或服务收尾时查[交互与收尾](references/test-harness.md#2-交互与收尾)。
+- **验证 PowerShell 脚本**　用预定输入测试短菜单见[重定向输入](references/test-harness.md#1-重定向输入)，真实交互或服务收尾见[交互与收尾](references/test-harness.md#2-交互与收尾)。
 
 ## 长命令与超时
 
 按预计耗时设置等待时间，期间先做独立工作，避免短轮询。
 
-- **Codex**　看到 `Script running with cell ID` 时用 `functions.wait` 传 `cell_id`。`exec_command` 返回 `session_id` 时，用 `write_stdin` 传空 `chars` 和足够的 `yield_time_ms`，直至命令退出。
+- **Codex**　遇到 `Script running with cell ID` 就用 `functions.wait` 传 `cell_id`。若 `exec_command` 返回 `session_id`，用 `write_stdin` 传空 `chars` 和足够的 `yield_time_ms`，直到命令退出。
 - **DSH**　`bash`、`pwsh` 支持后台执行时，默认显式传 `run_in_background: true`。仅前台执行受 `timeoutMs` 限制，到期按配置转后台或终止。
-- **DSH 作业**　返回 `background` 或 `promoted` 时记录 `jobId`。通知已含所需输出和退出码时直接验收，否则用 `job_output({ job_id: jobId })` 补取增量或状态。仅剩等待时加 `wait: true`，`timeout_ms` 只限制本次等待。`running`、`stopping` 尚未结束，`completed` 仍须查退出码。
+- **DSH 作业**　返回 `background` 或 `promoted` 就记录 `jobId`。通知含所需输出和退出码就直接验收，否则用 `job_output({ job_id: jobId })` 补取增量或状态。
+  - 仅剩等待时加 `wait: true`。`timeout_ms` 只限制本次等待。
+  - `running`、`stopping` 均未结束。`completed` 仍须查退出码。
 
 超时先查状态、产物和端口。中断或缺少退出码时说明未验证项，测试摘要只含已完成阶段。后台任务结束后复查仍需运行的子进程。
 
@@ -40,12 +42,13 @@ metadata:
 
 - 测试 DSH 时隔离 `DSH_HOME`，如 `export DSH_HOME="$TaskWin/dsh-home"`。
 - 从项目脚本核对参数转发、并发和超时。争用同一产物或锁时串行。
-- 定向测试核对命中的用例名，全量测试核对总数、通过、失败和跳过数。两者都查失败项、耗时和退出码。Node 的 `--test-name-pattern` 未命中也可能只列文件名并计为通过。`--test-timeout` 约束测试，进程退出另行确认。
+- 定向测试查命中的用例名，全量测试查总数、通过、失败和跳过数。两者都查失败项、耗时和退出码。
+- Node 的 `--test-name-pattern` 未命中也可能只列文件名并计为通过。`--test-timeout` 只限测试，须另查进程是否退出。
 
 ## 服务与进程
 
 - 后台服务隐藏启动，使用独立配置和回环随机端口。先确认支持端口 `0`，限时核对实际监听、就绪响应、启动错误和提前退出。
-- 记录进程句柄或 PID、创建时间和父子关系。[查询监听 PID](references/pwsh.md#只读核对端口) 后与记录比对。进程名、命令行关键词和新增 PID 可能匹配包装器或诊断命令，仅作线索。
+- 记录进程句柄或 PID、创建时间和父子关系。[查询监听 PID](references/pwsh.md#只读核对端口) 并比对记录。进程名、命令行关键词和新增 PID 可能匹配包装器或诊断命令，仅作线索。
 - 优先正常退出。结束整棵树前核实所有后代归属，归属不明则保留并报告。复查原进程、后代和端口。
 
 ## 删除

@@ -13,7 +13,7 @@ exit $testExit
 ```
 
 - 原生程序的退出码按[输入与输出](../SKILL.md#输入与输出)保留。交互会话直接报告保存的值，避免退出宿主。
-- cmdlet 用 `-ErrorAction Stop` 让错误中止执行，避免误读上个原生程序留下的 `$LASTEXITCODE`。通过 .NET 启动子进程时，退出后读取 `ExitCode`，见[子进程验证](test-harness.md)。
+- cmdlet 用 `-ErrorAction Stop` 遇错中止，避免误读上个原生程序的 `$LASTEXITCODE`。用 .NET 启动子进程时，退出后读 `ExitCode`，见[子进程验证](test-harness.md)。
 - 大文件用 `Get-Content -TotalCount` 或 `-Tail` 限行。参数数组、splatting、嵌套引号可查[通用调用规范](https://github.com/Misaka-Mikoto-Tech/agent-skills/blob/deebffbeb949b12676124249b78e136e0db3fec2/skills/powershell-safe-invocation/SKILL.md)。
 
 ## 只读核对端口
@@ -27,7 +27,7 @@ foreach ($listener in $listeners) {
 }
 ```
 
-逐项比对本次启动记录。CIM 的 `CreationDate` 若已是 `DateTime`，直接比较。PID 可能被复用。区分无监听、权限不足和查询失败。
+PID 可能复用，逐项比对本次启动记录。CIM 的 `CreationDate` 已是 `DateTime` 时直接比较。区分无监听、权限不足和查询失败。
 
 ## 删除前核对
 
