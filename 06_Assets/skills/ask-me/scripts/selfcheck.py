@@ -225,10 +225,10 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
                 reason = "Broken link" if resolved.is_relative_to(root) else "Link outside skill root"
                 errors.append(f"{reason} in {mf.relative_to(root).as_posix()}: {target}")
                 continue
-            if resolved not in adjacency:
+            if resolved in directories:
                 continue
             adjacency[mf].add(resolved)
-            if has_hash and anchor_part and resolved in texts:
+            if has_hash and anchor_part and resolved in adjacency and resolved in texts:
                 if resolved not in heading_cache:
                     heading_cache[resolved] = extract_heading_anchors(texts[resolved])
                 wanted = normalize_anchor(anchor_part)
@@ -250,7 +250,7 @@ def run_selfcheck(root: Path, sync_dir: Path | None) -> dict:
 
     refs_dir = root / "references"
     orphans: list[str] = []
-    for rf in md_files:
+    for rf in all_files:
         if rf.is_relative_to(refs_dir) and rf not in reachable:
             rel = rf.relative_to(root).as_posix()
             orphans.append(rel)
