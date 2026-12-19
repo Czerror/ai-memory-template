@@ -13,8 +13,8 @@ low_quality_hit_count: 0
 ---
 
 # ERR-XXX: 一句话标题
-- 类型: 事实型（取值 事实型 | 决策失败型，与 front-matter `type` 一致）
-- 根因分类: 工具行为（与 front-matter `category` 一致）
+- 类型: 事实型（取值 事实型 | 决策失败型，与 frontmatter `type` 一致）
+- 根因分类: 工具行为（与 frontmatter `category` 一致）
 - 触发信号: 当要做 ___ 时
 - 排查路径: ___（定位步骤，可附 `路径:行号` 证据，行号须真实存在）
 - 根因: ___
