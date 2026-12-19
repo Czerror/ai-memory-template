@@ -50,7 +50,7 @@ PLAN 和 ADR 模板附带的 `type`、`repo` 供采用这些字段的项目使�
 
 | 模板 | 落位 | 用于 | 权威口径（格式变了改那里） |
 |---|---|---|---|
-| [issue-tracker.md](issue-tracker.md) | `docs/agents/issue-tracker.md` | 规范远程 GitHub Issues 或本地 `.scratch/` 的规格、票据与 Wayfinding 操作 | 按项目所选工单方式保留一节 |
+| [issue-tracker.md](issue-tracker.md) | `docs/agents/issue-tracker.md` | 规范远程 GitHub Issues 或本地 `.scratch/` 的规格、工单与 Wayfinding 操作 | 按项目所选工单方式保留一节 |
 | [triage-labels.md](triage-labels.md) | `docs/agents/triage-labels.md` | 映射普通工单的分类与状态，区分 Wayfinding 决策标签 | 目标仓库实际标签集合 |
 | [domain.md](domain.md) | `docs/agents/domain.md` | 仅在项目采用独立领域文档时约定术语与决策维护方式 | 目标仓库的领域划分与决策文档布局 |
 | [verification.md](verification.md) | `docs/agents/verification.md` | 约定轻量验证与完整门禁的适用阶段、测试准入、性能实测和界面验收 | 目标仓库的验证入口、交付流程与性能基线 |

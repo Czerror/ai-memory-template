@@ -10,14 +10,14 @@
 
 ### 当技能要求“发布到 issue tracker”
 
-每次会话首次建票前运行 `gh repo view "<owner>/<repo>" --json nameWithOwner --jq .nameWithOwner`，核对目标为 `<owner>/<repo>`。用 `gh issue create -R "<owner>/<repo>" --title "标题" --body-file "正文.md"` 建票，保存返回的 Issue URL 供规格和票据引用。
+每次会话首次建票前运行 `gh repo view "<owner>/<repo>" --json nameWithOwner --jq .nameWithOwner`，核对目标为 `<owner>/<repo>`。用 `gh issue create -R "<owner>/<repo>" --title "标题" --body-file "正文.md"` 建票，保存返回的 Issue URL 供规格和工单引用。
 
 ### 当技能要求“获取相关 ticket”
 
 下列命令中的 `$ticket`、`$map`、`$blocker` 分别代表任务票、地图和阻塞票的 Issue 编号，执行时填入实际值。
 
-- **读取** 用 `gh issue view -R "<owner>/<repo>" "$ticket" --json number,title,body,state,labels,comments` 读取票据和讨论。只有编号且类型不明时，先查 `gh api "repos/<owner>/<repo>/issues/$ticket" --jq 'has("pull_request")'`。返回 `true` 表示该编号是 PR。
-- **查找** 用 `gh issue list -R "<owner>/<repo>" --state open --label ready-for-agent --json number,title,labels` 列出待代理实施的票据。按需替换状态、标签或用 `--limit` 调整条数。
+- **读取** 用 `gh issue view -R "<owner>/<repo>" "$ticket" --json number,title,body,state,labels,comments` 读取工单和讨论。只有编号且类型不明时，先查 `gh api "repos/<owner>/<repo>/issues/$ticket" --jq 'has("pull_request")'`。返回 `true` 表示该编号是 PR。
+- **查找** 用 `gh issue list -R "<owner>/<repo>" --state open --label ready-for-agent --json number,title,labels` 列出待代理实施的工单。按需替换状态、标签或用 `--limit` 调整条数。
 - **分诊** 按[标签映射](triage-labels.md)选择分类和状态。已有分类的票从待评估转为待代理实施时，用 `gh issue edit -R "<owner>/<repo>" "$ticket" --remove-label needs-triage --add-label ready-for-agent` 替换状态。
 - **关闭** 先用 `gh issue comment -R "<owner>/<repo>" "$ticket" --body-file "结论.md"` 留下结论，再用 `gh issue close -R "<owner>/<repo>" "$ticket"` 关闭。已关闭的票需要补充结论时，直接追加评论。
 
