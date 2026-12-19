@@ -19,12 +19,12 @@
 
 ### 方式一：交给 AI 代理自动部署（推荐）
 
-将仓库内的 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md)（或在线 raw 地址 `https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md`）提供给你的 AI 代理，并指定目标知识库目录（须位于业务代码仓库工作树之外）与全局指令写入偏好。
+将仓库内的 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md)（或在线 raw 地址 `https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md`）交给 AI 代理即可开始，无需预填路径。AI 会先询问知识库目录（须位于业务代码仓库工作树之外），再逐项询问其余所需路径。全局指令可以选择跳过。
 
 可直接发送的示例指令：
 
 ```text
-请阅读 https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md，按其中步骤在 <知识库目标路径> 部署知识库，并将 ## 本地知识库 规则写入我的全局指令文件 <全局指令文件路径，或写“跳过”>。
+请阅读 https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md，按其中步骤部署知识库。需要填写路径时，请每次只问我一个，等我回答后再问下一个。
 ```
 
 ### 方式二：手动克隆初始化
