@@ -1,6 +1,6 @@
 # ai-memory-template
 
-面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**26 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。另附[三项可选技能](#配套技能)，可单独复制到代理宿主。
+面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**25 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。知识库可独立部署。完整全局指令模板和三项配套技能见 [Czerror/global-agents](https://github.com/Czerror/global-agents)。
 
 ---
 
@@ -19,7 +19,7 @@
 
 ### 方式一：交给 AI 代理自动部署（推荐）
 
-将仓库内的 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md)（或在线 raw 地址 `https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md`）交给 AI 代理即可开始，无需预填路径。AI 会先询问知识库目录（须位于业务代码仓库工作树之外），再逐项询问其余所需路径。全局指令可以选择跳过。
+将仓库内的 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md)（或在线 raw 地址 `https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md`）交给 AI 代理即可开始，无需预填路径。AI 会先询问知识库目录（须位于业务代码仓库工作树之外），再逐项询问其余所需路径。仅建库时可跳过指令接入。
 
 可直接发送的示例指令：
 
@@ -35,9 +35,9 @@
    git clone --depth 1 https://github.com/Czerror/ai-memory-template.git <临时模板目录>
    ```
 
-2. **复制知识库文件**到空的目标目录。复制 `SCHEMA.md`、`.gitignore`、`00_Inbox/` 至 `05_Templates/` 和可选的 `ai-memory.base`。新建 `06_Assets/`，将[附件索引](06_Assets/README.md)中「模板仓库配套资源」之前的内容保存为 `06_Assets/README.md`。技能和同步工具留在模板仓库。未使用 Bases 时同步移除 `SCHEMA.md` 中的视图链接。
+2. **复制知识库文件**到空的目标目录。复制 `SCHEMA.md`、`.gitignore`、`00_Inbox/` 至 `05_Templates/` 和可选的 `ai-memory.base`。新建 `06_Assets/`，将[附件索引](06_Assets/README.md)中「模板仓库配套资源」之前的内容保存为 `06_Assets/README.md`。同步工具留在模板仓库。未使用 Bases 时同步移除 `SCHEMA.md` 中的视图链接。
 3. **初始化沉淀时间戳**：打开 `<库根>/SCHEMA.md`，将「下次沉淀时间」中的 `<部署日期 +7 天，YYYY-MM-DD>` 替换为实际部署日加 7 天的日期，保留「上次沉淀时间：待首次完成」。
-4. **配置代理指令**：新建全局指令文件时，可按 [05_Templates/全局AGENTS.md](05_Templates/全局AGENTS.md) 替换 `<占位符>` 并按需裁剪后复制正文；已有全局指令时，仅按 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md) 第 5 节追加 `## 本地知识库`（或仅在目标项目指令中接入）。
+4. **按需接入代理**。仅建库时跳过此步。需要接入时，按 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md) 第 4、5 节将「本地知识库」章节写入用户全局指令或目标项目指令。
 5. **运行验收检查**（从 `<库根>` 执行）：
 
    ```bash
@@ -63,7 +63,7 @@
 | [02_Reading/](02_Reading/README.md) | 收录用户投放或指定的外部资料 | 原文只读，维护索引 |
 | [03_Knowledge/](03_Knowledge/README.md) | 按项目或通用主题提炼的长期知识与 `index.md` | 可读写 |
 | [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 主页与 `scratch/` 可读写；`adr/` 只读 |
-| [05_Templates/](05_Templates/README.md) | `26 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
+| [05_Templates/](05_Templates/README.md) | `25 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
 | [06_Assets/](06_Assets/README.md) | 按项目和用途归档附件，多份修订才在内部副本名标版本或日期 | 可读写 |
 
 ---
@@ -72,32 +72,16 @@
 
 ## 四、内置模板与维护脚本
 
-### 模板体系（26 份）
+### 模板体系（25 份）
 
 总入口与各模板用法见 [05_Templates/README.md](05_Templates/README.md)：
 
-- **基础与知识库骨架（6 份）**　[全局AGENTS.md](05_Templates/全局AGENTS.md)、[项目AGENTS.md](05_Templates/项目AGENTS.md)、`记忆条目.md`、`单条笔记.md`、`项目知识索引.md`、`ADR.md`。
+- **基础与知识库骨架（5 份）**　[项目AGENTS.md](05_Templates/项目AGENTS.md)、`记忆条目.md`、`单条笔记.md`、`项目知识索引.md`、`ADR.md`。
 - **交接与计划（5 份）**　默认[四段短交接](05_Templates/四字段交接.md)，按用户要求选用五字段或九字段。仅在用户明确指定 PLAN 时，按[填写与归档](05_Templates/plan-format.md)维护[七项计划](05_Templates/PLAN.md)。
 - **模型提示词（3 份）**　[前端设计](05_Templates/前端设计提示词.md)、[编程任务](05_Templates/编程任务提示词.md)、[持续模式任务](05_Templates/持续模式任务提示词.md)。
 - **仓库代理配套模板（4 份）**　`issue-tracker.md`、`triage-labels.md`、`domain.md`、`verification.md`。按需选用，项目已有流程时可复用现有入口。
 - **沉淀与清理规范（1 份）**　[知识库沉淀与清理规则](05_Templates/知识库沉淀与清理规则.md)规定 7 天沉淀周期、脱敏与超期日记的两阶段清理。
 - **记忆与复盘（7 份）**　`会话总结.md`、`决策记录.md`、`项目约定.md`、`已知问题.md`、`术语条目.md`、`成功经验-SUC.md`、`错误复盘-ERR.md`。
-
-### 配套技能
-
-| 技能 | 用途 |
-|---|---|
-| [ask-me](06_Assets/skills/ask-me/SKILL.md) | 事实调查与专题研究，开发、审查与交付代码，编写技术文档，翻译和审校各类文本，优化与评测代理指令和技能。 |
-| [subagent-delegation](06_Assets/skills/subagent-delegation/SKILL.md) | 按子任务选择推理档位，管理 Codex、DSH 和 Antigravity 的子代理分工、写区与验收。 |
-| [shell-commands](06_Assets/skills/shell-commands/SKILL.md) | 运行 Shell 命令、跟踪后台作业，验证 PowerShell 交互脚本。适用于 Windows、Git Bash 和 DSH UCRT64。 |
-
-从 `dev-workflow` 升级时，请将技能目录和已有指令中的调用名一并更新为 `ask-me`。[写作、翻译、排版与精简](06_Assets/skills/ask-me/references/writing.md)可离线查阅。核对原文或完整示例时，按需访问页末的来源链接。
-
-按需将 `06_Assets/skills/` 下的完整技能目录复制到宿主的技能根目录，保留 `SKILL.md`、`agents/`、`references/` 和随附脚本及许可。全局指令和项目指令可按需引用已安装的技能。其他专项技能按各自入口另行配置。知识库部署和下方同步命令均不安装或更新技能。
-
-在仓库根目录运行 `python -B -X utf8 06_Assets/skills/ask-me/scripts/selfcheck.py` 可检查 `ask-me` 的元数据、编码和本地引用。[技能目录审计](06_Assets/skills/ask-me/references/skill-catalog-budget.md)的静态清单模式另需 Python 3.12+ 和 PyYAML。
-
-运行 [PowerShell 菜单验证脚本](06_Assets/skills/shell-commands/references/test-harness.md)需要 PowerShell 7。核对目标脚本的输入和输出编码后，按需指定 `-InputCodePage` 和 `-OutputCodePage`。
 
 ### 维护脚本（5 个，零外部依赖）
 
@@ -116,7 +100,7 @@
 
 从仓库根目录运行 [06_Assets/tools/sync-from-vault.mjs](06_Assets/tools/sync-from-vault.mjs)，将本地知识库的通用内容同步回模板仓库。脚本默认只预览，以所在仓库根目录为目标，可用 `--target` 指定其他目录。
 
-同步范围仅含 `05_Templates/*.md`、`05_Templates/scripts/**/*.mjs` 与 `ai-memory.base`。脚本会转换交接指南中的私有引用，检测到未处理的私有链接、本机路径或凭据模式时停止写入。
+同步范围仅含 `05_Templates/*.md`、`05_Templates/scripts/**/*.mjs` 与 `ai-memory.base`。脚本排除 `05_Templates/全局AGENTS.md`，移除模板索引中对应的条目并转换交接指南中的私有引用，检测到未处理的私有链接、本机路径或凭据模式时停止写入。
 
 ```bash
 # 预览差异与脱敏结果（默认 dry-run）

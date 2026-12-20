@@ -91,6 +91,13 @@ function sanitizeTemplateContent(rel, rawBuf) {
   }
 
   if (rel === "05_Templates/README.md") {
+    const index = text
+      .replace(/^\| *\[[^\]\n]+\]\((?:\.\/)?全局AGENTS\.md\) *\|.*(?:\n|$)/gm, "")
+      .replace("全局与项目指令按各自说明", "项目指令按说明");
+    if (index !== text) {
+      text = index;
+      rulesApplied.push("exclude-global-agents");
+    }
     const inlineRefRe = /，参考\[[^\]]+\]\(\.\.\/03_Knowledge\/(?!README\.md(?:#|\)))[^)]+\)/g;
     if (inlineRefRe.test(text)) {
       text = text.replace(inlineRefRe, "");
@@ -186,6 +193,7 @@ function collectWhitelistFiles(rootDir) {
     const entries = fs.readdirSync(tplDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const ent of entries) {
       if (ent.isSymbolicLink() || !ent.isFile() || !ent.name.endsWith(".md")) continue;
+      if (ent.name === "全局AGENTS.md") continue;
       files.push(`05_Templates/${ent.name}`);
     }
   }
