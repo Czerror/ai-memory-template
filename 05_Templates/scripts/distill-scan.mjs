@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   extractLinks,
   linkPath,
+  DAILY_RETENTION_DAYS,
   parseDailyArgs,
   readSchedule,
   resolveMemoryRoot,
@@ -13,7 +14,7 @@ import {
 
 function printHelp() {
   console.log(
-    "Usage: node distill-scan.mjs [--root PATH] [--days 30] [--today YYYY-MM-DD] [--emit-delete-commands] [--json]"
+    `Usage: node distill-scan.mjs [--root PATH] [--days ${DAILY_RETENTION_DAYS}] [--today YYYY-MM-DD] [--emit-delete-commands] [--json]`
   );
 }
 
@@ -22,19 +23,21 @@ function findBacklinksToExpired(root, expiredDirs) {
   const expired = new Map(expiredDirs.map(d => [key(d.relDir), d.relDir]));
   const backlinks = [];
 
-  for (const area of ["03_Knowledge", "04_Projects"]) {
+  for (const area of ["01_Daily", "03_Knowledge", "04_Projects"]) {
     const areaDir = path.join(root, area);
     const mdFiles = walkFiles(areaDir, { ext: ".md" });
     for (const fp of mdFiles) {
+      const source = toPosixRel(root, fp);
+      const sourceDir = source.split("/").slice(0, 3).join("/");
       const text = fs.readFileSync(fp, "utf8");
       const links = extractLinks(text);
       for (const link of links) {
         const target = linkPath(root, path.dirname(fp), link);
         const rel = toPosixRel(root, target).split("/").slice(0, 3).join("/");
         const matchedDir = expired.get(key(rel));
-        if (matchedDir) {
+        if (matchedDir && key(sourceDir) !== key(matchedDir)) {
           backlinks.push({
-            source: toPosixRel(root, fp),
+            source,
             line: link.line,
             kind: link.kind,
             target: link.target,

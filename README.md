@@ -59,7 +59,7 @@
 | [SCHEMA.md](SCHEMA.md) | 目录权限、frontmatter、巡检与沉淀周期规范 | 定期沉淀后仅原地更新两个时间字段 |
 | [ai-memory.base](ai-memory.base) | Obsidian Bases 四视图（按项目/按天日记、按主题归档计划、ADR） | 可选使用 |
 | [00_Inbox/](00_Inbox/README.md) | 用户投放入口，模型在自检、整理和沉淀时归类并更新索引 | 可读写 |
-| `01_Daily/<项目>/<YYYYMMDD>/daily.md` | 逐日项目流水（UTF-8 无 BOM，无 frontmatter，目录内不建 `README.md`） | 30 天内仅追加。超过 30 天，完成提炼并经用户确认后可清理。永不提交到代码仓 |
+| `01_Daily/<项目>/<YYYYMMDD>/daily.md` | 逐日项目流水（UTF-8 无 BOM，无 frontmatter，目录内不建 `README.md`） | 默认仅追加。超过 7 天且完成提炼、引用核对和清单确认后可清理。永不提交到代码仓 |
 | [02_Reading/](02_Reading/README.md) | 收录用户投放或指定的外部资料 | 原文只读，维护索引 |
 | [03_Knowledge/](03_Knowledge/README.md) | 按项目或通用主题提炼的长期知识与 `index.md` | 可读写 |
 | [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 主页与 `scratch/` 可读写；`adr/` 只读 |
@@ -80,7 +80,7 @@
 - **交接与计划（5 份）**　默认[四段短交接](05_Templates/四字段交接.md)，按用户要求选用五字段或九字段。仅在用户明确指定 PLAN 时，按[填写与归档](05_Templates/plan-format.md)维护[七项计划](05_Templates/PLAN.md)。
 - **模型提示词（3 份）**　[前端设计](05_Templates/前端设计提示词.md)、[编程任务](05_Templates/编程任务提示词.md)、[持续模式任务](05_Templates/持续模式任务提示词.md)。
 - **仓库代理配套模板（4 份）**　`issue-tracker.md`、`triage-labels.md`、`domain.md`、`verification.md`。按需选用，项目已有流程时可复用现有入口。
-- **沉淀与清理规范（1 份）**　[知识库沉淀与清理规则](05_Templates/知识库沉淀与清理规则.md)规定 7 天沉淀周期、脱敏与超期日记的两阶段清理。
+- **沉淀与清理规范（1 份）**　[知识库沉淀与清理规则](05_Templates/知识库沉淀与清理规则.md)规定每 7 天沉淀一次，日记严格超过 7 天才纳入清理候选。同类问题从第 4 次独立发生起提炼为专项知识，同一事件的重试和复核只计一次。
 - **记忆与复盘（7 份）**　`会话总结.md`、`决策记录.md`、`项目约定.md`、`已知问题.md`、`术语条目.md`、`成功经验-SUC.md`、`错误复盘-ERR.md`。
 
 ### 维护脚本（5 个，零外部依赖）
@@ -90,7 +90,7 @@
 | 脚本 | 写盘权限 | 核心职责 | 常用命令 |
 |---|---|---|---|
 | `vault-audit.mjs` | 只读 | 列出收集箱、漏登项、重复入口及断链。省略 `--inbox` 还会检查全库笔记、编码与凭据模式。 | `node 05_Templates/scripts/vault-audit.mjs --inbox --json` |
-| `distill-scan.mjs` | 只读 | 检查沉淀周期到期状态、扫描超 N 天日迹（含非 `daily.md` 与空项目）、反向链接预警及逐条删除命令预览 | `node 05_Templates/scripts/distill-scan.mjs [--days 30] [--emit-delete-commands]` |
+| `distill-scan.mjs` | 只读 | 扫描超期日记、额外文件和空项目。核对其他日记、知识页与项目页的引用，只预览删除命令 | `node 05_Templates/scripts/distill-scan.mjs [--days 7] [--emit-delete-commands]` |
 | `update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run；加 `--apply` 后仅原地覆盖 `SCHEMA.md` 两个沉淀时间字段并校验行数不变 | `node 05_Templates/scripts/update-distill-stamp.mjs [--date YYYY-MM-DD] [--apply]` |
 | `metrics-report.mjs` | 只读 | 汇总收集箱、资料登记、知识与模板索引、日记到期和项目链接 | `node 05_Templates/scripts/metrics-report.mjs` |
 
@@ -119,6 +119,8 @@ node 06_Assets/tools/sync-from-vault.mjs --source <你的本地知识库绝对�
 工具沿用原稿第 7 节的文件标题和顺序，用本次脱敏结果及模板仓库的库规范和分类索引更新正文。增减文件时同步调整原稿中的文件标题与代码块。文件缺失、重复、路径错误或脱敏检查失败时停止写入。省略 `--prompt` 时保持单向同步。
 
 ## 六、隐私与隔离约定
+
+按[资源引用规则](SCHEMA.md#资源引用)使用库内相对链接。外部引用只允许远程网站的 HTTP 或 HTTPS 链接。需要复用的源码与配套资料经授权后归档到 `06_Assets/`，核对副本并记录验证范围。
 
 - 知识库目录始终建在业务代码仓库工作树之外，不把 `01_Daily/`、`00_Inbox/`、`02_Reading/`、`03_Knowledge/` 或私有 `04_Projects/` 推送到公共模板仓库。
 - 本仓库 `.gitignore` 已默认忽略 `/01_Daily/*`（仅保留 `.gitkeep` 以确保克隆后目录完整）、`/.obsidian/` 与 `/.dsh/`。

@@ -146,7 +146,7 @@ export function parseMemoryArgs(argv, defaults) {
   return { opts };
 }
 
-const DAILY_RETENTION_DAYS = 30;
+export const DAILY_RETENTION_DAYS = 7;
 
 export function parseDailyArgs(argv, allowDeletePreview) {
   const defaults = { days: DAILY_RETENTION_DAYS, today: todayIsoLocal() };

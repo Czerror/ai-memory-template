@@ -27,7 +27,7 @@ low_quality_hit_count: 0
 - 规避方案: ___
 - 关联知识库: ___
 - 来源: ___（任务名/日期，可选）
-- Recurrence-Count: 1（同类触发累计次数；命中即复核驱动累加）
+- Recurrence-Count: 1（累计独立事件数，同一事件的重试与复核只计一次。第 4 次起按沉淀规则提炼专项）
 - Tasks: 1（跨不同任务数）
 - First-Seen: YYYY-MM-DD
 - Last-Seen: YYYY-MM-DD（仍成立 / 已修订：___）

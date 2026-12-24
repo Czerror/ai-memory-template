@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   auditNavigation,
+  DAILY_RETENTION_DAYS,
   parseDailyArgs,
   pendingInbox,
   readSchedule,
@@ -38,7 +39,7 @@ function collectProjectsMetrics(root) {
 function main() {
   const parsed = parseDailyArgs(process.argv.slice(2), false);
   if (parsed.help) {
-    console.log("Usage: node metrics-report.mjs [--root PATH] [--days 30] [--today YYYY-MM-DD] [--json]");
+    console.log(`Usage: node metrics-report.mjs [--root PATH] [--days ${DAILY_RETENTION_DAYS}] [--today YYYY-MM-DD] [--json]`);
     return 0;
   }
   if (parsed.error) {
