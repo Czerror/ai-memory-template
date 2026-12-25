@@ -461,6 +461,7 @@ export function auditNavigation(root) {
       }
       targets.add(target);
       if (entry && firstLink && target.startsWith(dir + path.sep) && !link.raw.includes("#")) {
+        if (row.startsWith(link.raw) && /^\p{L}/u.test(row.slice(link.raw.length))) continue;
         if (seen.has(target)) duplicates.push(`${here} -> ${link.target}`);
         seen.add(target);
       }
