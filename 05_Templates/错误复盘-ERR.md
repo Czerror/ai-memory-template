@@ -13,6 +13,7 @@ low_quality_hit_count: 0
 ---
 
 # ERR-XXX: 一句话标题
+
 - 类型: 事实型（取值 事实型 | 决策失败型，与 frontmatter `type` 一致）
 - 根因分类: 工具行为（与 frontmatter `category` 一致）
 - 触发信号: 当要做 ___ 时

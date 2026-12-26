@@ -1,6 +1,6 @@
 # ai-memory-template
 
-面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**25 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。知识库可独立部署。完整全局指令模板和三项配套技能见 [Czerror/global-agents](https://github.com/Czerror/global-agents)。
+面向 AI 编码代理（Codex、Claude Code、Antigravity / Gemini、DSH 等）与 Obsidian 的分层记忆知识库模板。包含空白目录、**26 份模板**、5 个零依赖 Node.js 维护脚本和可选的 Obsidian Bases 视图。知识库可独立部署。完整全局指令模板和三项配套技能见 [Czerror/global-agents](https://github.com/Czerror/global-agents)。
 
 ---
 
@@ -63,7 +63,7 @@
 | [02_Reading/](02_Reading/README.md) | 收录用户投放或指定的外部资料 | 原文只读，维护索引 |
 | [03_Knowledge/](03_Knowledge/README.md) | 按项目或通用主题提炼的长期知识与 `index.md` | 可读写 |
 | [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 主页与 `scratch/` 可读写；`adr/` 只读 |
-| [05_Templates/](05_Templates/README.md) | `25 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
+| [05_Templates/](05_Templates/README.md) | `26 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
 | [06_Assets/](06_Assets/README.md) | 按项目和用途归档附件，多份修订才在内部副本名标版本或日期 | 可读写 |
 
 ---
@@ -72,12 +72,12 @@
 
 ## 四、内置模板与维护脚本
 
-### 模板体系（25 份）
+### 模板体系（26 份）
 
 总入口与各模板用法见 [05_Templates/README.md](05_Templates/README.md)：
 
 - **基础与知识库骨架（5 份）**　[项目AGENTS.md](05_Templates/项目AGENTS.md)、`记忆条目.md`、`单条笔记.md`、`项目知识索引.md`、`ADR.md`。
-- **交接与计划（5 份）**　默认[四段短交接](05_Templates/四字段交接.md)，按用户要求选用五字段或九字段。仅在用户明确指定 PLAN 时，按[填写与归档](05_Templates/plan-format.md)维护[七项计划](05_Templates/PLAN.md)。
+- **交接与计划（6 份）**　按[任务交接模板](05_Templates/任务交接模板.md)编写，四、五、九字段格式供参考。仅在用户明确指定 PLAN 时，按[填写与归档](05_Templates/plan-format.md)维护[七项计划](05_Templates/PLAN.md)。
 - **模型提示词（3 份）**　[前端设计](05_Templates/前端设计提示词.md)、[编程任务](05_Templates/编程任务提示词.md)、[持续模式任务](05_Templates/持续模式任务提示词.md)。
 - **仓库代理配套模板（4 份）**　`issue-tracker.md`、`triage-labels.md`、`domain.md`、`verification.md`。按需选用，项目已有流程时可复用现有入口。
 - **沉淀与清理规范（1 份）**　[知识库沉淀与清理规则](05_Templates/知识库沉淀与清理规则.md)规定每 7 天沉淀一次，日记严格超过 7 天才纳入清理候选。同类问题从第 4 次独立发生起提炼为专项知识，同一事件的重试和复核只计一次。
