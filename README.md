@@ -19,9 +19,7 @@
 
 ### 方式一：交给 AI 代理自动部署（推荐）
 
-将仓库内的 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md)（或在线 raw 地址 `https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md`）交给 AI 代理即可开始，无需预填路径。AI 会先询问知识库目录（须位于业务代码仓库工作树之外），再逐项询问其余所需路径。仅建库时可跳过指令接入。
-
-可直接发送的示例指令：
+将 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md) 或下方示例交给 AI 代理。新库须位于业务代码仓库工作树之外。代理会沿用已给出的路径，从库根开始逐项询问缺少的必要路径。仅建库时跳过指令接入。
 
 ```text
 请阅读 https://raw.githubusercontent.com/Czerror/ai-memory-template/main/DEPLOY-PROMPT.md，按其中步骤部署知识库。需要填写路径时，请每次只问我一个，等我回答后再问下一个。
@@ -35,18 +33,18 @@
    git clone --depth 1 https://github.com/Czerror/ai-memory-template.git <临时模板目录>
    ```
 
-2. **复制知识库文件**到空的目标目录。复制 `SCHEMA.md`、`.gitignore`、`00_Inbox/` 至 `05_Templates/` 和可选的 `ai-memory.base`。新建 `06_Assets/`，将[附件索引](06_Assets/README.md)中「模板仓库配套资源」之前的内容保存为 `06_Assets/README.md`。同步工具留在模板仓库。未使用 Bases 时同步移除 `SCHEMA.md` 中的视图链接。
+2. **复制知识库文件**到空的目标目录。复制 `SCHEMA.md`、`.gitignore`、`00_Inbox/` 至 `05_Templates/` 和可选的 `ai-memory.base`。缺少 `01_Daily/` 时补建空目录。新建 `06_Assets/`，将[附件索引](06_Assets/README.md)中「模板仓库配套资源」之前的内容保存为 `06_Assets/README.md`。同步工具留在模板仓库。未使用 Bases 时同步移除 `SCHEMA.md` 中的视图链接。
 3. **初始化沉淀时间戳**：打开 `<库根>/SCHEMA.md`，将「下次沉淀时间」中的 `<部署日期 +7 天，YYYY-MM-DD>` 替换为实际部署日加 7 天的日期，保留「上次沉淀时间：待首次完成」。
 4. **按需接入代理**。仅建库时跳过此步。需要接入时，按 [DEPLOY-PROMPT.md](DEPLOY-PROMPT.md) 第 4、5 节将「本地知识库」章节写入用户全局指令或目标项目指令。
-5. **运行验收检查**（从 `<库根>` 执行）：
+5. **验收新库**　从目标库根执行以下命令，将 `<库根>` 替换为该目录的绝对路径。显式指定 `--root` 可避免选中宿主预设的其他库。
 
    ```bash
-   node 05_Templates/scripts/vault-audit.mjs
-   node 05_Templates/scripts/distill-scan.mjs
-   node 05_Templates/scripts/metrics-report.mjs
+   node 05_Templates/scripts/vault-audit.mjs --root "<库根>"
+   node 05_Templates/scripts/distill-scan.mjs --root "<库根>"
+   node 05_Templates/scripts/metrics-report.mjs --root "<库根>"
    ```
 
-   三个脚本均应退出 `0`。若需单独检查日记或未安装 Node.js，按[日记巡检步骤](SCHEMA.md#巡检)运行 `rg`。
+   新库三项检查均应退出 `0`，导航无断链，模板全部收录。无适用的 Node.js 或需单查日记时，按[日记巡检步骤](SCHEMA.md#巡检)检查日记。
 
 ---
 
@@ -85,14 +83,14 @@
 
 ### 维护脚本（5 个，零外部依赖）
 
-知识库维护脚本基于 Node.js ESM，共享工具模块位于 `05_Templates/scripts/lib/memory-common.mjs`：
+知识库维护脚本基于 Node.js ESM，共享模块位于 `05_Templates/scripts/lib/memory-common.mjs`。下列命令从目标库根执行，`--root .` 将当前目录指定为目标库。
 
 | 脚本 | 写盘权限 | 核心职责 | 常用命令 |
 |---|---|---|---|
-| `vault-audit.mjs` | 只读 | `--inbox` 检查收集箱与索引。默认完整巡检另查编码、笔记格式和凭据模式。`--files` 仅检查指定文件。 | `node 05_Templates/scripts/vault-audit.mjs --inbox --json` |
-| `distill-scan.mjs` | 只读 | 扫描超期日记、额外文件和空项目。核对其他日记、知识页与项目页的引用，只预览删除命令 | `node 05_Templates/scripts/distill-scan.mjs [--days 7] [--emit-delete-commands]` |
-| `update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run；加 `--apply` 后仅原地覆盖 `SCHEMA.md` 两个沉淀时间字段并校验行数不变 | `node 05_Templates/scripts/update-distill-stamp.mjs [--date YYYY-MM-DD] [--apply]` |
-| `metrics-report.mjs` | 只读 | 汇总收集箱、资料登记、知识与模板索引、日记到期和项目链接 | `node 05_Templates/scripts/metrics-report.mjs` |
+| `vault-audit.mjs` | 只读 | `--inbox` 检查收集箱与索引。默认完整巡检另查编码、笔记格式和凭据模式。`--files` 仅检查指定文件。 | `node 05_Templates/scripts/vault-audit.mjs --root . --inbox --json` |
+| `distill-scan.mjs` | 只读 | 扫描超期日记、额外文件和空项目。核对其他日记、知识页与项目页的引用，只预览删除命令 | `node 05_Templates/scripts/distill-scan.mjs --root . [--days 7] [--emit-delete-commands]` |
+| `update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run；加 `--apply` 后仅原地覆盖 `SCHEMA.md` 两个沉淀时间字段并校验行数不变 | `node 05_Templates/scripts/update-distill-stamp.mjs --root . [--date YYYY-MM-DD] [--apply]` |
+| `metrics-report.mjs` | 只读 | 汇总收集箱、资料登记、知识与模板索引、日记到期和项目链接 | `node 05_Templates/scripts/metrics-report.mjs --root .` |
 
 ---
 
