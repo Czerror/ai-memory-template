@@ -39,12 +39,12 @@
 5. **验收新库**　从目标库根执行以下命令，将 `<库根>` 替换为该目录的绝对路径。显式指定 `--root` 可避免选中宿主预设的其他库。
 
    ```bash
-   node 05_Templates/scripts/vault-audit.mjs --root "<库根>"
+   node 05_Templates/scripts/vault-audit.mjs --root "<库根>" --json
    node 05_Templates/scripts/distill-scan.mjs --root "<库根>"
    node 05_Templates/scripts/metrics-report.mjs --root "<库根>"
    ```
 
-   新库三项检查均应退出 `0`，导航无断链，模板全部收录。无适用的 Node.js 或需单查日记时，按[日记巡检步骤](SCHEMA.md#巡检)检查日记。
+   新库三项检查均应退出 `0`，导航无断链，模板全部收录。另查 `warnings.duplicateEntries`，重复入口只产生警告。无适用的 Node.js 或需单查日记时，按[日记巡检步骤](SCHEMA.md#巡检)检查日记。
 
 ---
 
@@ -87,7 +87,7 @@
 
 | 脚本 | 写盘权限 | 核心职责 | 常用命令 |
 |---|---|---|---|
-| `vault-audit.mjs` | 只读 | `--inbox` 检查收集箱与索引。默认完整巡检另查编码、笔记格式和凭据模式。`--files` 仅检查指定文件。 | `node 05_Templates/scripts/vault-audit.mjs --root . --inbox --json` |
+| `vault-audit.mjs` | 只读 | `--inbox` 检查收集箱与索引。完整巡检另查 UTF-8 BOM、日记中的独立 `---` 行、笔记格式和凭据模式。`--files` 仅检查指定文件。 | `node 05_Templates/scripts/vault-audit.mjs --root . --inbox --json` |
 | `distill-scan.mjs` | 只读 | 扫描超期日记、额外文件和空项目。核对其他日记、知识页与项目页的引用，只预览删除命令 | `node 05_Templates/scripts/distill-scan.mjs --root . [--days 7] [--emit-delete-commands]` |
 | `update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run；加 `--apply` 后仅原地覆盖 `SCHEMA.md` 两个沉淀时间字段并校验行数不变 | `node 05_Templates/scripts/update-distill-stamp.mjs --root . [--date YYYY-MM-DD] [--apply]` |
 | `metrics-report.mjs` | 只读 | 汇总收集箱、资料登记、知识与模板索引、日记到期和项目链接 | `node 05_Templates/scripts/metrics-report.mjs --root .` |
