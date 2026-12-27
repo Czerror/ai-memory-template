@@ -46,7 +46,7 @@
    node 05_Templates/scripts/metrics-report.mjs
    ```
 
-   三个脚本均应退出 `0`。若需单独检查日记或未安装 Node.js，按[日记巡检步骤](SCHEMA.md)运行 `rg`。
+   三个脚本均应退出 `0`。若需单独检查日记或未安装 Node.js，按[日记巡检步骤](SCHEMA.md#巡检)运行 `rg`。
 
 ---
 
@@ -62,7 +62,7 @@
 | `01_Daily/<项目>/<YYYYMMDD>/daily.md` | 逐日项目流水（UTF-8 无 BOM，无 frontmatter，目录内不建 `README.md`） | 默认仅追加。超过 7 天且完成提炼、引用核对和清单确认后可清理。永不提交到代码仓 |
 | [02_Reading/](02_Reading/README.md) | 收录用户投放或指定的外部资料 | 原文只读，维护索引 |
 | [03_Knowledge/](03_Knowledge/README.md) | 按项目或通用主题提炼的长期知识与 `index.md` | 可读写 |
-| [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 主页与 `scratch/` 可读写；`adr/` 只读 |
+| [04_Projects/](04_Projects/README.md) | 项目主页、活文档、仓库 ADR 只读入口与作业区 | 获准变更项目资料时同步维护分类索引和项目主页。项目正文按项目约定和本次授权新建或修订，`scratch/` 在委托范围内读写，`adr/` 在库内只读 |
 | [05_Templates/](05_Templates/README.md) | `26 份` 可复用模板与 `5 个` 维护脚本 | 日常只读，复制实例或执行脚本 |
 | [06_Assets/](06_Assets/README.md) | 按项目和用途归档附件，多份修订才在内部副本名标版本或日期 | 可读写 |
 
@@ -89,7 +89,7 @@
 
 | 脚本 | 写盘权限 | 核心职责 | 常用命令 |
 |---|---|---|---|
-| `vault-audit.mjs` | 只读 | 列出收集箱、漏登项、重复入口及断链。省略 `--inbox` 还会检查全库笔记、编码与凭据模式。 | `node 05_Templates/scripts/vault-audit.mjs --inbox --json` |
+| `vault-audit.mjs` | 只读 | `--inbox` 检查收集箱与索引。默认完整巡检另查编码、笔记格式和凭据模式。`--files` 仅检查指定文件。 | `node 05_Templates/scripts/vault-audit.mjs --inbox --json` |
 | `distill-scan.mjs` | 只读 | 扫描超期日记、额外文件和空项目。核对其他日记、知识页与项目页的引用，只预览删除命令 | `node 05_Templates/scripts/distill-scan.mjs [--days 7] [--emit-delete-commands]` |
 | `update-distill-stamp.mjs` | 受控写（需 `--apply`） | 默认 dry-run；加 `--apply` 后仅原地覆盖 `SCHEMA.md` 两个沉淀时间字段并校验行数不变 | `node 05_Templates/scripts/update-distill-stamp.mjs [--date YYYY-MM-DD] [--apply]` |
 | `metrics-report.mjs` | 只读 | 汇总收集箱、资料登记、知识与模板索引、日记到期和项目链接 | `node 05_Templates/scripts/metrics-report.mjs` |

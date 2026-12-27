@@ -53,11 +53,14 @@ function checkNoteFrontmatter(text, rel) {
     return errors;
   }
 
-  // Backed-up skills and PLAN documents use their own frontmatter.
-  if (rel.startsWith("04_Projects/") && rel.includes("/scratch/") && rel.includes("/files/")) {
-    if (rel.endsWith("/SKILL.md") && fm.fields.name && fm.fields.description) return errors;
-    if (rel.endsWith("/PLAN.md") && fm.fields.type === "plan") return errors;
+  const backup = rel.startsWith("04_Projects/") && rel.includes("/scratch/") && rel.includes("/files/");
+  if (backup && rel.endsWith("/SKILL.md") && fm.fields.name && fm.fields.description) return errors;
+  if (rel.endsWith("/PLAN.md") && fm.fields.type === "plan") {
+    const dir = path.posix.dirname(rel);
+    if (backup || /^04_Projects\/[^/]+\/scratch\/(?:plan|archive\/[^/]+)$/.test(dir)) return errors;
   }
+
+  if (fm.fields.type === "adr" && /^04_Projects\/[^/]+\/adr\/[^/]+\.md$/.test(rel)) return errors;
 
   if (fm.fields.err || fm.fields.suc) {
     return checkSpecialFields(text, fm.fields, rel);
